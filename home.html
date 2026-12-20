@@ -486,6 +486,28 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   #modal{--viewer-caption-height:calc(42px + env(safe-area-inset-bottom))}
   #modal .viewer-name{padding-right:12px !important;padding-left:12px !important;font-size:11px !important}
 }
+#modal .viewer{
+  position:absolute;
+  inset:0 !important;
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  padding:0 0 var(--viewer-caption-height) !important;
+}
+#modal .viewer img,
+#modal .viewer video{
+  display:block;
+  width:auto !important;
+  height:auto !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center;
+}
 @media(prefers-reduced-motion:reduce){
   #modal .viewer-name.is-long span{animation:none}
 }
