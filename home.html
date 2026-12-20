@@ -656,11 +656,16 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
 <script>
 (function(){
   'use strict';
+  if(typeof firebase==="undefined"||typeof firebase.auth!=="function"||typeof firebase.database!=="function"){
+    const loader=document.getElementById("appLoading");
+    if(loader){loader.setAttribute("role","alert");loader.textContent="Không thể tải Firebase. Hãy kiểm tra kết nối mạng rồi tải lại trang.";}
+    return;
+  }
   const config={apiKey:'AIzaSyCmLLI3wHywsLB33QmJDSgUzQcfS3GJgso',authDomain:'haha-ba0bc.firebaseapp.com',projectId:'haha-ba0bc',messagingSenderId:'748739861694',appId:'1:748739861694:web:492d2a164fec150840d2ef',databaseURL:'https://haha-ba0bc-default-rtdb.asia-southeast1.firebasedatabase.app'};
   if(!firebase.apps.length)firebase.initializeApp(config);
   const db=firebase.database(),auth=firebase.auth(),MAX_BYTES=10*1024*1024;
   let user=null,mediaRef=null,items=[],shown=[],viewerIndex=-1,currentAudio=new Audio(),uploadBusy=false,uploadSession=null,activeCancel=null,reader=null,extractor=null,reorderMode=false,touchReorder=null,dragKey=null,reorderFrame=0,pendingReorder=null,lastFocusedElement=null;
-  let editorItem=null,editorImage=null,editorRotation=0,editorFlipX=false,editorFlipY=false,editorBrightness=100,editorContrast=100,editorFilter='original',editorAspect='free',editorCrop=null,editorDisplayScale=1,editorDrag=null,editorSaving=false,editorReturnToViewer=false,editorReturnKey=null;
+  let editorItem=null,editorImage=null,editorRotation=0,editorFlipX=false,editorFlipY=false,editorBrightness=100,editorContrast=100,editorFilter='original',editorAspect='free',editorCrop=null,editorDisplayScale=1,editorDrag=null,editorSaving=false,editorReturnToViewer=false,editorReturnKey=null,editorLastFocusedElement=null;
   let scale=1,offsetX=0,offsetY=0,gesturePointers=new Map(),pinchDistance=0,pinchScale=1,pinchStartX=0,pinchStartY=0,pinchStartOffsetX=0,pinchStartOffsetY=0,startX=0,startY=0,startTime=0,lastTap=0,moved=false,gestureMode='',rafId=0,switchTimer=0;
   const $=id=>document.getElementById(id),typeOf=item=>String(item&&item.type||'').split('/')[0];
   function setStatus(text,error=false,success=false){const el=$("status");el.textContent=text;el.className='status'+(error?' error':success?' success':'')}
@@ -671,9 +676,65 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   function canReorder(){return !$('search').value.trim()&&$('filter').value==='all'}
   function readableError(error){const map={'PERMISSION_DENIED':'Bạn không có quyền truy cập thư viện này.','NETWORK_ERROR':'Lỗi mạng. Hãy kiểm tra kết nối và thử lại.','auth/network-request-failed':'Lỗi kết nối mạng.','database/permission-denied':'Firebase từ chối quyền truy cập.'};return map[error&&error.code]||map[error&&error.message]||error&&error.message||'Lỗi không xác định.'}
   
-  auth.onAuthStateChanged(nextUser=>{if(mediaRef){mediaRef.off();mediaRef=null}currentAudio.pause();currentAudio.removeAttribute("src");currentAudio.load();if(!nextUser){location.replace("index.html");return}user=nextUser;const accountEmail=$("accountEmail");if(accountEmail)accountEmail.textContent=nextUser.email||"Tài khoản cá nhân";mediaRef=db.ref(`media/${user.uid}`);mediaRef.on('value',snapshot=>{items=[];snapshot.forEach(child=>{const data=child.val();if(data&&data.url&&data.type)items.push({key:child.key,...data})});render();renderMusic();const loader=$("appLoading");if(loader)loader.remove()},error=>{const loader=$("appLoading");if(loader)loader.remove();setStatus(`Không thể tải thư viện: ${readableError(error)}`,true)})});
+  auth.onAuthStateChanged(nextUser=>{
+    const previousUid=user&&user.uid;
+    const nextUid=nextUser&&nextUser.uid;
+    if(mediaRef){mediaRef.off();mediaRef=null}
+    if(previousUid!==nextUid){
+      if(uploadSession){
+        uploadSession.cancelled=true;
+        if(typeof activeCancel==='function')activeCancel();
+        else if(reader)reader.abort();
+        else if(extractor)extractor();
+      }
+      if(editorEl&&editorEl.classList.contains('open'))closeEditor(false);
+      if($("modal").classList.contains('open'))closeViewer();
+      reorderMode=false;
+      $("reorderBtn").classList.remove('active');
+      $("reorderBtn").setAttribute('aria-pressed','false');
+      $("reorderBtn").textContent='Sắp xếp';
+      $("gallery").classList.remove('reorder-mode');
+      $("search").disabled=false;
+      $("filter").disabled=false;
+      $("sort").disabled=false;
+      items=[];
+      shown=[];
+      render();
+      renderMusic();
+    }
+    currentAudio.pause();
+    currentAudio.removeAttribute("src");
+    currentAudio.load();
+    if(!nextUser){user=null;location.replace("index.html");return}
+    user=nextUser;
+    const ownerUid=nextUser.uid;
+    const accountEmail=$("accountEmail");
+    if(accountEmail)accountEmail.textContent=nextUser.email||"Tài khoản cá nhân";
+    mediaRef=db.ref(`media/${ownerUid}`);
+    mediaRef.on('value',snapshot=>{
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      items=[];
+      snapshot.forEach(child=>{
+        const data=child.val();
+        if(data&&data.url&&data.type)items.push({key:child.key,...data});
+      });
+      render();
+      renderMusic();
+      const loader=$("appLoading");
+      if(loader)loader.remove();
+    },error=>{
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      const loader=$("appLoading");
+      if(loader)loader.remove();
+      setStatus(`Không thể tải thư viện: ${readableError(error)}`,true);
+    });
+  },error=>{
+    const loader=$("appLoading");
+    if(loader)loader.remove();
+    setStatus(`Không thể xác thực phiên đăng nhập: ${readableError(error)}`,true);
+  });
   db.ref(".info/connected").on("value",snapshot=>{const state=snapshot.val(),connected=state===true,indicator=$("connectionStatus"),label=$("connectionLabel");if(indicator)indicator.classList.toggle("offline",state===false);if(label)label.textContent=connected?"Đã kết nối":state===false?"Mất kết nối":"Đang kết nối"});
-  $("logout").onclick=()=>{if(uploadBusy)return setStatus('Hãy chờ hoặc hủy tải lên trước khi đăng xuất.',true);auth.signOut()};
+  $("logout").onclick=()=>{if(uploadBusy)return setStatus('Hãy chờ hoặc hủy tải lên trước khi đăng xuất.',true);auth.signOut().catch(error=>setStatus(`Không thể đăng xuất: ${readableError(error)}`,true))};
   
   const fileInput=$("fileInput"),dropZone=$("dropZone");
   fileInput.onchange=()=>showSelectedFiles();
@@ -683,33 +744,178 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   dropZone.addEventListener('drop',event=>{const files=Array.from(event.dataTransfer.files||[]);if(!files.length)return;try{const transfer=new DataTransfer();files.forEach(file=>transfer.items.add(file));fileInput.files=transfer.files;showSelectedFiles()}catch(_){setStatus('Trình duyệt không hỗ trợ kéo-thả nhiều tệp. Hãy bấm để chọn tệp.',true)}});
   $("uploadMedia").onclick=()=>upload('media');$("uploadAudio").onclick=()=>upload('audio');$("cancelUpload").onclick=cancelUpload;
   
-  async function upload(mode){if(uploadBusy)return;const files=Array.from(fileInput.files||[]);if(!files.length)return setStatus('Vui lòng chọn tệp trước.',true);const audioMode=mode==='audio',pattern=audioMode?/^(audio|video)\//:/^(image|video)\//;const invalid=files.find(file=>!pattern.test(file.type));if(invalid)return setStatus(audioMode?'Nút Tải âm thanh chỉ nhận file âm thanh hoặc video.':'Nút Tải ảnh/video chỉ nhận hình ảnh hoặc video.',true);const tooLarge=files.find(file=>file.size>MAX_BYTES);if(tooLarge)return setStatus(`Tệp “${tooLarge.name}” vượt quá giới hạn ${formatSize(MAX_BYTES)}.`,true);if(!user)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);const session={cancelled:false};let savedCount=0;uploadSession=session;setUploadBusy(true);try{for(let i=0;i<files.length;i++){if(session.cancelled)throw cancelledError();let output=files[i];setProgress(0);setStatus(`${audioMode?'Đang chuẩn bị âm thanh':'Đang chuẩn bị media'} (${i+1}/${files.length})…`);if(audioMode&&output.type.startsWith('video/')){output=await extractAudio(output);if(session.cancelled)throw cancelledError();if(output.size>MAX_BYTES)throw new Error(`Âm thanh sau khi tách vượt quá ${formatSize(MAX_BYTES)}.`)}const dataUrl=await readAsDataUrl(output,i,files.length);if(session.cancelled)throw cancelledError();setStatus(`Đang lưu ${i+1}/${files.length} vào thư viện…`);const writeRef=db.ref(`media/${user.uid}`).push();await writeRef.set({url:dataUrl,type:output.type,name:output.name,size:output.size,mode:audioMode?'audio':'media',createdAt:firebase.database.ServerValue.TIMESTAMP});if(session.cancelled){try{await writeRef.remove()}catch(_){}throw cancelledError()}savedCount++}fileInput.value='';$("fileName").textContent='Chọn ảnh, video hoặc âm thanh';setProgress(100);setStatus(audioMode?'Đã lưu âm thanh trong Nhạc.':'Đã lưu media trong thư viện.',false,true)}catch(error){if(error&&error.code==='CANCELLED')setStatus(savedCount?`Đã hủy. ${savedCount} tệp đã lưu trước đó vẫn được giữ trong thư viện.`:'Đã hủy tải lên.',!savedCount,!!savedCount);else{console.error(error);const partial=savedCount?` Đã lưu thành công ${savedCount} tệp trước khi xảy ra lỗi.`:'';setStatus(`Không thể tải lên: ${readableError(error)}${partial}`,true)}}finally{if(uploadSession===session)uploadSession=null;setUploadBusy(false)}}
+  async function upload(mode){
+    if(uploadBusy)return;
+    const files=Array.from(fileInput.files||[]);
+    if(!files.length)return setStatus('Vui lòng chọn tệp trước.',true);
+    const audioMode=mode==='audio';
+    const pattern=new RegExp(audioMode?"^(audio|video)/":"^(image|video)/");
+    const invalid=files.find(file=>!pattern.test(file.type));
+    if(invalid)return setStatus(audioMode?'Nút Tải âm thanh chỉ nhận file âm thanh hoặc video.':'Nút Tải ảnh/video chỉ nhận hình ảnh hoặc video.',true);
+    const tooLarge=files.find(file=>file.size>MAX_BYTES);
+    if(tooLarge)return setStatus(`Tệp “${tooLarge.name}” vượt quá giới hạn ${formatSize(MAX_BYTES)}.`,true);
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const isCurrentOwner=()=>!!auth.currentUser&&auth.currentUser.uid===ownerUid;
+    const session={cancelled:false,rollbackFailed:false};
+    let savedCount=0;
+    uploadSession=session;
+    setUploadBusy(true);
+    try{
+      for(let i=0;i<files.length;i++){
+        if(session.cancelled||!isCurrentOwner())throw cancelledError();
+        let output=files[i];
+        setProgress(0);
+        setStatus(`${audioMode?'Đang chuẩn bị âm thanh':'Đang chuẩn bị media'} (${i+1}/${files.length})…`);
+        if(audioMode&&output.type.startsWith('video/')){
+          output=await extractAudio(output);
+          if(session.cancelled||!isCurrentOwner())throw cancelledError();
+          if(output.size>MAX_BYTES)throw new Error(`Âm thanh sau khi tách vượt quá ${formatSize(MAX_BYTES)}.`);
+        }
+        const dataUrl=await readAsDataUrl(output,i,files.length);
+        if(session.cancelled||!isCurrentOwner())throw cancelledError();
+        setStatus(`Đang lưu ${i+1}/${files.length} vào thư viện…`);
+        const writeRef=db.ref(`media/${ownerUid}`).push();
+        await writeRef.set({url:dataUrl,type:output.type,name:output.name,size:output.size,mode:audioMode?'audio':'media',createdAt:firebase.database.ServerValue.TIMESTAMP});
+        if(session.cancelled||!isCurrentOwner()){
+          try{
+            await writeRef.remove();
+          }catch(_){
+            session.rollbackFailed=true;
+            savedCount++;
+          }
+          throw cancelledError();
+        }
+        savedCount++;
+      }
+      fileInput.value='';
+      $("fileName").textContent='Chọn ảnh, video hoặc âm thanh';
+      setProgress(100);
+      setStatus(audioMode?'Đã lưu âm thanh trong Nhạc.':'Đã lưu media trong thư viện.',false,true);
+    }catch(error){
+      if(error&&error.code==='CANCELLED'){
+        const message=session.rollbackFailed
+          ?`Đã hủy. ${savedCount} tệp đã được ghi và có thể vẫn nằm trong thư viện vì không thể hoàn tác khi mất kết nối. Hãy kiểm tra thư viện trước khi tải lại.`
+          :savedCount
+            ?`Đã hủy. ${savedCount} tệp đã lưu trước đó vẫn được giữ trong thư viện.`
+            :'Đã hủy tải lên.';
+        setStatus(message,session.rollbackFailed,!!savedCount&&!session.rollbackFailed);
+      }else{
+        console.error(error);
+        const partial=savedCount?` Đã lưu thành công ${savedCount} tệp trước khi xảy ra lỗi.`:'';
+        setStatus(`Không thể tải lên: ${readableError(error)}${partial}`,true);
+      }
+    }finally{
+      if(uploadSession===session)uploadSession=null;
+      setUploadBusy(false);
+    }
+  }
   function cancelledError(){const error=new Error('Đã hủy');error.code='CANCELLED';return error}
   function setProgress(percent){$("progressBar").style.width=`${Math.max(0,Math.min(100,percent))}%`}
   function setUploadBusy(busy){uploadBusy=busy;$("uploadMedia").disabled=busy;$("uploadAudio").disabled=busy;fileInput.disabled=busy;$("dropZone").setAttribute('aria-disabled',String(busy));$("uploadMedia").setAttribute('aria-busy',String(busy));$("uploadAudio").setAttribute('aria-busy',String(busy));$("cancelUpload").classList.toggle('visible',busy);$("progressWrap").classList.toggle('visible',busy);if(!busy){activeCancel=null;reader=null;extractor=null;setTimeout(()=>{if(!uploadBusy)setProgress(0)},300)}}
   function cancelUpload(){if(!uploadBusy)return;if(uploadSession)uploadSession.cancelled=true;setStatus('Đang hủy thao tác…');if(typeof activeCancel==='function')activeCancel();else if(reader)reader.abort();else if(extractor)extractor();}
   function readAsDataUrl(file,fileIndex,totalFiles){return new Promise((resolve,reject)=>{const localReader=new FileReader();reader=localReader;let settled=false;const finish=(callback,value)=>{if(settled)return;settled=true;if(reader===localReader)reader=null;activeCancel=null;callback(value)};activeCancel=()=>{try{localReader.abort()}catch(_){}finish(reject,cancelledError())};localReader.onprogress=event=>{if(event.lengthComputable){const percent=event.loaded/event.total*100;setProgress(percent);setStatus(`Đang đọc tệp ${fileIndex+1}/${totalFiles}: ${Math.round(percent)}%`)}};localReader.onload=()=>finish(resolve,localReader.result);localReader.onerror=()=>finish(reject,new Error('Không đọc được tệp'));localReader.onabort=()=>finish(reject,cancelledError());localReader.readAsDataURL(file)})}
   
-  function extractAudio(videoFile){return new Promise((resolve,reject)=>{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!window.MediaRecorder||!AudioContextClass)return reject(new Error('Trình duyệt không hỗ trợ tách âm thanh.'));const video=document.createElement('video'),objectUrl=URL.createObjectURL(video),context=new AudioContextClass();let recorder=null,finished=false,cancelled=false;const clean=()=>{if(finished)return;finished=true;URL.revokeObjectURL(objectUrl);video.pause();video.removeAttribute('src');video.load();context.close().catch(()=>{})};const fail=error=>{clean();reject(error)};const cancel=()=>{cancelled=true;video.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();else fail(cancelledError())};extractor=cancel;activeCancel=cancel;video.preload='auto';video.playsInline=true;video.src=objectUrl;video.onloadedmetadata=async()=>{try{await context.resume();const source=context.createMediaElementSource(video),destination=context.createMediaStreamDestination();source.connect(destination);const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=candidates.find(candidate=>MediaRecorder.isTypeSupported(candidate))||'';recorder=mime?new MediaRecorder(destination.stream,{mimeType:mime}):new MediaRecorder(destination.stream);const chunks=[];recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};recorder.onerror=event=>fail(event.error||new Error('Không thể ghi âm thanh từ video.'));recorder.onstop=()=>{const outputType=recorder.mimeType||mime||'audio/webm';if(cancelled)return fail(cancelledError());const blob=new Blob(chunks,{type:outputType});clean();const suffix=outputType.includes('mp4')?'.m4a':'.webm';resolve(new File([blob],videoFile.name.replace(/\.[^.]+$/i,suffix),{type:outputType}))};video.ontimeupdate=()=>{if(video.duration&&Number.isFinite(video.duration))setStatus(`Đang tách âm thanh: ${Math.round(video.currentTime/video.duration*100)}%`)};video.onended=()=>{if(recorder.state!=='inactive')recorder.stop()};recorder.start(250);await video.play()}catch(error){fail(error)}};video.onerror=()=>fail(new Error('Không thể đọc file video.'))})}
+  function extractAudio(videoFile){return new Promise((resolve,reject)=>{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!window.MediaRecorder||!AudioContextClass)return reject(new Error('Trình duyệt không hỗ trợ tách âm thanh.'));const video=document.createElement('video'),objectUrl=URL.createObjectURL(video),context=new AudioContextClass();let recorder=null,finished=false,cancelled=false;const clean=()=>{if(finished)return;finished=true;URL.revokeObjectURL(objectUrl);video.pause();video.removeAttribute('src');video.load();context.close().catch(()=>{})};const fail=error=>{clean();reject(error)};const cancel=()=>{cancelled=true;video.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();else fail(cancelledError())};extractor=cancel;activeCancel=cancel;video.preload='auto';video.playsInline=true;video.src=objectUrl;video.onloadedmetadata=async()=>{if(cancelled||finished)return;try{await context.resume();if(cancelled||finished)return;const source=context.createMediaElementSource(video),destination=context.createMediaStreamDestination();source.connect(destination);const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=candidates.find(candidate=>MediaRecorder.isTypeSupported(candidate))||'';recorder=mime?new MediaRecorder(destination.stream,{mimeType:mime}):new MediaRecorder(destination.stream);const chunks=[];recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};recorder.onerror=event=>fail(event.error||new Error('Không thể ghi âm thanh từ video.'));recorder.onstop=()=>{const outputType=recorder.mimeType||mime||'audio/webm';if(cancelled)return fail(cancelledError());const blob=new Blob(chunks,{type:outputType});clean();const suffix=outputType.includes('mp4')?'.m4a':'.webm';resolve(new File([blob],videoFile.name.replace(/\.[^.]+$/i,suffix),{type:outputType}))};video.ontimeupdate=()=>{if(video.duration&&Number.isFinite(video.duration))setStatus(`Đang tách âm thanh: ${Math.round(video.currentTime/video.duration*100)}%`)};video.onended=()=>{if(recorder.state!=='inactive')recorder.stop()};recorder.start(250);await video.play()}catch(error){fail(error)}};video.onerror=()=>fail(new Error('Không thể đọc file video.'))})}
   
   $("search").oninput=()=>{if(reorderMode)toggleReorder(false);render()};$("filter").onchange=()=>{if(reorderMode)toggleReorder(false);render()};$("sort").onchange=()=>{if(reorderMode)toggleReorder(false);render()};$("reorderBtn").onclick=()=>toggleReorder();
   function render(){const previousKey=shown[viewerIndex]?.key,query=$("search").value.trim().toLowerCase(),filter=$("filter").value,sortValue=$("sort").value;shown=items.filter(item=>{const kind=typeOf(item);return (kind==='image'||kind==='video')&&(filter==='all'||kind===filter)&&(!query||String(item.name||'').toLowerCase().includes(query))});if(sortValue==='custom')sortByPosition(shown);else if(sortValue==='name')shown.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));else if(sortValue==='old')shown.sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0));else shown.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));if($("modal").classList.contains('open')){const nextViewerIndex=previousKey?shown.findIndex(item=>item.key===previousKey):-1;if(nextViewerIndex<0)closeViewer();else{viewerIndex=nextViewerIndex;updateViewerCounter()}}const imageTotal=items.filter(item=>typeOf(item)==='image'),videoTotal=items.filter(item=>typeOf(item)==='video'),audioTotal=items.filter(item=>typeOf(item)==='audio');$("count").textContent=shown.length;$("imageCount").textContent=imageTotal.length;$("videoCount").textContent=videoTotal.length;$("audioCount").textContent=audioTotal.length;$("storageUsed").textContent=formatSize(items.reduce((total,item)=>total+(Number(item.size)||0),0));$("details").textContent=`${imageTotal.length} ảnh · ${videoTotal.length} video · ${audioTotal.length} âm thanh`;const gallery=$("gallery");gallery.replaceChildren();if(!shown.length){const empty=document.createElement('div');empty.className='empty';const title=document.createElement('b');title.textContent='Chưa có ảnh hoặc video';const text=document.createElement('span');text.textContent='Âm thanh được lưu riêng trong nút Nhạc.';empty.append(title,text);gallery.appendChild(empty);return}shown.forEach((item,index)=>{const card=document.createElement('article');card.className='card';card.dataset.key=item.key;card.draggable=reorderMode;card.classList.toggle('reorderable',reorderMode);card.tabIndex=0;card.setAttribute('aria-label',`Mở ${item.name||'tệp'}`);const kind=typeOf(item),media=document.createElement(kind==='image'?'img':'video');media.src=item.url;if(kind==='image'){media.alt=item.name||'Ảnh';media.loading='lazy';media.decoding='async';media.addEventListener('error',()=>{media.alt=`Không thể tải ${item.name||'ảnh'}`})}else{media.muted=true;media.preload='metadata';media.setAttribute('aria-label',item.name||'Video');media.addEventListener('error',()=>setStatus(`Không thể phát video “${item.name||'tệp này'}”.`,true))}const info=document.createElement('div');info.className='card-info';const name=document.createElement('b');name.className='card-name';const nameText=document.createElement('span');nameText.textContent=item.name||'Tệp';name.appendChild(nameText);const meta=document.createElement('span');meta.textContent=`${kind==='image'?'HÌNH ẢNH':'VIDEO'} · ${formatSize(item.size)} · ${formatDate(item.createdAt)}`;info.append(name,document.createElement('br'),meta);const actions=document.createElement('div');actions.className='card-actions';if(kind==='image'){const edit=document.createElement('button');edit.className='card-action edit';edit.type='button';edit.textContent='✎ Sửa';edit.title='Chỉnh sửa ảnh';edit.setAttribute('aria-label',`Chỉnh sửa ${item.name||'ảnh'}`);edit.onclick=e=>{e.stopPropagation();openEditor(item,false)};actions.appendChild(edit)}const download=document.createElement('button');download.className='card-action download';download.type='button';download.textContent='Tải';download.title='Tải tệp xuống thiết bị';download.setAttribute('aria-label',`Tải ${item.name||'tệp'} xuống`);download.onclick=e=>{e.stopPropagation();downloadItem(item)};const rename=document.createElement('button');rename.className='card-action';rename.type='button';rename.textContent='Tên';rename.title='Đổi tên';rename.onclick=e=>{e.stopPropagation();renameItem(item)};const remove=document.createElement('button');remove.className='card-action delete';remove.type='button';remove.textContent='Xóa';remove.title='Xóa tệp';remove.onclick=e=>{e.stopPropagation();removeItem(item)};actions.append(download,rename,remove);card.append(media,info,actions);const open=()=>openAt(index);card.onclick=()=>{if(!reorderMode)open()};card.onkeydown=event=>{if(!reorderMode&&(event.key==='Enter'||event.key===' ')){event.preventDefault();open()}};if(reorderMode)bindReorderCard(card,item);gallery.appendChild(card);requestAnimationFrame(()=>{const trackWidth=nameText.getBoundingClientRect().width,boxWidth=name.getBoundingClientRect().width;if(trackWidth>boxWidth+4){name.classList.add('is-long');name.style.setProperty('--marquee-distance',`${Math.min(-8,boxWidth-trackWidth)}px`)}})})}
   
   $("musicBtn").onclick=event=>{event.stopPropagation();const menu=$("musicMenu"),open=menu.classList.toggle('open');$("musicBtn").setAttribute('aria-expanded',String(open));if(open)renderMusic()};$("musicMenu").onclick=event=>event.stopPropagation();document.addEventListener('click',()=>{$("musicMenu").classList.remove('open');$("musicBtn").setAttribute('aria-expanded','false')});
   function reorderDomCard(dragCard,targetCard,clientX,clientY){if(!dragCard||!targetCard||dragCard===targetCard)return;document.querySelectorAll('.card.drop-target').forEach(card=>{if(card!==targetCard)card.classList.remove('drop-target')});const rect=targetCard.getBoundingClientRect(),after=clientY>rect.top+rect.height/2||(Math.abs(clientY-(rect.top+rect.height/2))<rect.height*.25&&clientX>rect.left+rect.width/2);targetCard.classList.add('drop-target');const parent=targetCard.parentElement;if(after){if(targetCard.nextElementSibling!==dragCard)parent.insertBefore(dragCard,targetCard.nextElementSibling)}else if(targetCard!==dragCard.nextElementSibling)parent.insertBefore(dragCard,targetCard)}
-  function finishReorder(){if(!reorderMode)return;flushReorder();document.querySelectorAll('.card.drop-target,.card.dragging').forEach(card=>{card.classList.remove('drop-target','dragging');card.style.pointerEvents=''});const keys=[...$('gallery').querySelectorAll('.card[data-key]')].map(card=>card.dataset.key),map=new Map(items.map(item=>[item.key,item])),ordered=keys.map(key=>map.get(key)).filter(Boolean);if(ordered.length!==shown.length)return;const positionMap=new Map(ordered.map((item,index)=>[item.key,index]));items.forEach(item=>{if(positionMap.has(item.key))item.position=positionMap.get(item.key)});shown=ordered;saveOrder(ordered)}
+  function finishReorder(){
+    if(!reorderMode)return;
+    flushReorder();
+    document.querySelectorAll('.card.drop-target,.card.dragging').forEach(card=>{card.classList.remove('drop-target','dragging');card.style.pointerEvents=''});
+    const keys=[...$('gallery').querySelectorAll('.card[data-key]')].map(card=>card.dataset.key);
+    const map=new Map(items.map(item=>[item.key,item]));
+    const ordered=keys.map(key=>map.get(key)).filter(Boolean);
+    if(ordered.length!==shown.length)return;
+    const previousPositions=new Map(items.map(item=>[item.key,item.position]));
+    const positionMap=new Map(ordered.map((item,index)=>[item.key,index]));
+    items.forEach(item=>{if(positionMap.has(item.key))item.position=positionMap.get(item.key)});
+    shown=ordered;
+    saveOrder(ordered,previousPositions);
+  }
   function flushReorder(){if(reorderFrame){cancelAnimationFrame(reorderFrame);reorderFrame=0}const pending=pendingReorder;pendingReorder=null;if(pending){const target=document.elementFromPoint(pending.x,pending.y)?.closest?.('.card.reorderable');if(target)reorderDomCard(pending.card,target,pending.x,pending.y)}}
   function queueReorder(card,x,y){pendingReorder={card,x,y};if(reorderFrame)return;reorderFrame=requestAnimationFrame(()=>{reorderFrame=0;const pending=pendingReorder;pendingReorder=null;if(!pending)return;const target=document.elementFromPoint(pending.x,pending.y)?.closest?.('.card.reorderable');if(target)reorderDomCard(pending.card,target,pending.x,pending.y)})}
   function bindReorderCard(card,item){card.addEventListener('dragstart',event=>{if(!reorderMode){event.preventDefault();return}dragKey=item.key;card.classList.add('dragging');card.style.pointerEvents='none';event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',item.key)});card.addEventListener('dragover',event=>{if(!reorderMode)return;event.preventDefault();queueReorder(card,event.clientX,event.clientY)});card.addEventListener('drop',event=>{if(!reorderMode)return;event.preventDefault();finishReorder()});card.addEventListener('dragend',finishReorder);card.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'||!reorderMode||event.target.closest('button'))return;const state={card,item,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false,timer:0};touchReorder=state;card.setPointerCapture?.(event.pointerId);state.timer=setTimeout(()=>{if(touchReorder!==state)return;state.active=true;card.classList.add('dragging');card.style.pointerEvents='none';setStatus('Đang sắp xếp… Kéo đến vị trí mong muốn.')},260)});card.addEventListener('pointermove',event=>{const state=touchReorder;if(!state||state.pointerId!==event.pointerId)return;const distance=Math.hypot(event.clientX-state.startX,event.clientY-state.startY);if(!state.active&&distance>10){clearTimeout(state.timer);touchReorder=null;return}if(state.active){event.preventDefault();queueReorder(state.card,event.clientX,event.clientY)}});const pointerEnd=event=>{const state=touchReorder;if(!state||state.pointerId!==event.pointerId)return;clearTimeout(state.timer);try{card.releasePointerCapture?.(event.pointerId)}catch(_){}touchReorder=null;if(state.active)finishReorder()};card.addEventListener('pointerup',pointerEnd);card.addEventListener('pointercancel',pointerEnd)}
-  async function saveOrder(ordered){if(!user||!ordered.length)return;const updates={};ordered.forEach((item,index)=>{updates[`${item.key}/position`]=index});try{setStatus('Đang lưu thứ tự…');await db.ref(`media/${user.uid}`).update(updates);setStatus('Đã lưu thứ tự mới.',false,true)}catch(error){setStatus(`Không thể lưu thứ tự: ${readableError(error)}`,true)}}
+  function restoreOrder(previousPositions){
+    if(!previousPositions)return;
+    items.forEach(item=>{
+      if(!previousPositions.has(item.key))return;
+      const previous=previousPositions.get(item.key);
+      if(previous===undefined)delete item.position;
+      else item.position=previous;
+    });
+    render();
+  }
+  async function saveOrder(ordered,previousPositions){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!ordered.length){
+      if(user&&user.uid===ownerUid)restoreOrder(previousPositions);
+      if(!ownerUid)setStatus('Phiên đăng nhập đã hết. Không thể lưu thứ tự.',true);
+      return;
+    }
+    const updates={};
+    ordered.forEach((item,index)=>{updates[`${item.key}/position`]=index});
+    try{
+      setStatus('Đang lưu thứ tự…');
+      await db.ref(`media/${ownerUid}`).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      setStatus('Đã lưu thứ tự mới.',false,true);
+    }catch(error){
+      if(user&&user.uid===ownerUid)restoreOrder(previousPositions);
+      if(auth.currentUser&&auth.currentUser.uid===ownerUid)setStatus(`Không thể lưu thứ tự: ${readableError(error)}. Đã khôi phục thứ tự trước đó.`,true);
+    }
+  }
   function toggleReorder(force){const next=typeof force==='boolean'?force:!reorderMode;if(next&&!canReorder()){setStatus('Hãy xóa nội dung tìm kiếm và chọn “Tất cả” trước khi sắp xếp.',true);return}reorderMode=next;const button=$("reorderBtn");button.classList.toggle('active',reorderMode);button.setAttribute('aria-pressed',String(reorderMode));button.textContent=reorderMode?'Xong':'Sắp xếp';$('gallery').classList.toggle('reorder-mode',reorderMode);$('search').disabled=reorderMode;$('filter').disabled=reorderMode;$('sort').disabled=reorderMode;if(reorderMode){$('sort').value='custom';setStatus('Nhấn giữ một thẻ khoảng 0,3 giây rồi kéo đến vị trí mong muốn.')}render()}
   function renderMusic(){const menu=$("musicMenu");menu.replaceChildren();const list=items.filter(item=>typeOf(item)==='audio');list.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));if(!list.length){menu.textContent='Chưa có âm thanh.';return}const title=document.createElement('h3');title.className='music-title';title.textContent='Danh sách Nhạc';menu.appendChild(title);list.forEach(item=>{const row=document.createElement('div');row.className='music-row';const play=document.createElement('button');play.className='play';play.type='button';play.textContent=`♫ ${item.name||'Âm thanh'}`;play.onclick=()=>{if(currentAudio.src===item.url&&!currentAudio.paused)currentAudio.pause();else{currentAudio.src=item.url;currentAudio.play().catch(()=>setStatus('Hãy chạm lại vào nút phát để nghe.',true))}};const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='Xóa';remove.onclick=()=>removeItem(item);const download=document.createElement('button');download.className='remove download-audio';download.type='button';download.textContent='Tải';download.setAttribute('aria-label',`Tải ${item.name||'âm thanh'} xuống`);download.onclick=()=>downloadItem(item);row.append(play,download,remove);menu.appendChild(row)})}
   
-  async function removeItem(item){if(!user)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);if(!confirm(`Xóa “${item.name||'tệp này'}”?`))return;try{if(currentAudio.src===item.url){currentAudio.pause();currentAudio.removeAttribute('src');currentAudio.load()}await db.ref(`media/${user.uid}/${item.key}`).remove();setStatus('Đã xóa tệp.',false,true)}catch(error){setStatus(`Không thể xóa: ${readableError(error)}`,true)}}
+  async function removeItem(item){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    if(!confirm(`Xóa “${item.name||'tệp này'}”?`))return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy kiểm tra lại thư viện trước khi tiếp tục.',true);
+    try{
+      if(currentAudio.src===item.url){
+        currentAudio.pause();
+        currentAudio.removeAttribute('src');
+        currentAudio.load();
+      }
+      await db.ref(`media/${ownerUid}/${item.key}`).remove();
+      setStatus('Đã xóa tệp.',false,true);
+    }catch(error){
+      setStatus(`Không thể xóa: ${readableError(error)}`,true);
+    }
+  }
   function downloadItem(item){if(!item||!item.url)return setStatus('Không tìm thấy dữ liệu tệp để tải xuống.',true);const link=document.createElement('a'),safeName=String(item.name||'MediaVault').replace(/[\\/:*?"<>|]/g,'-').trim()||'MediaVault';link.href=item.url;link.download=safeName;link.rel='noopener';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setStatus(`Đang tải xuống “${item.name||'tệp'}”…`,false,true)}
-  function cleanRenamedName(value){return String(value||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/,'')} async function renameItem(item){const oldName=item.name||'Tệp',value=prompt('Nhập tên mới (không tự thêm đuôi tệp):',oldName);if(value===null)return;const newName=cleanRenamedName(value);if(!newName)return setStatus('Tên tệp không được để trống.',true);try{const key=item.key;await db.ref(`media/${user.uid}/${key}`).update({name:newName});item.name=newName;render();renderMusic();if($('modal').classList.contains('open')){const nextIndex=shown.findIndex(entry=>entry.key===key);if(nextIndex>=0){viewerIndex=nextIndex;updateViewerCounter()}}setStatus('Đã đổi tên tệp.',false,true)}catch(error){setStatus(`Không thể đổi tên: ${readableError(error)}`,true)}}
-  
-  function openAt(position){if(!shown.length)return;if(!$("modal").classList.contains("open"))lastFocusedElement=document.activeElement;viewerIndex=(position+shown.length)%shown.length;resetViewer();const item=shown[viewerIndex],viewer=$("viewer");viewer.replaceChildren();$("viewerName").textContent=item.name||'Tệp';$("modal").setAttribute("aria-label",`Trình xem: ${item.name||"Tệp"}`);$("modal").classList.add('open');document.body.classList.add('modal-open');const kind=typeOf(item);$('editCurrent').style.display=kind==='image'?'inline-flex':'none';const element=document.createElement(kind==='image'?'img':'video');element.id='view';element.src=item.url;if(kind==='image'){element.alt=item.name||'Ảnh';element.draggable=false;bindImageGestures(element)}else{element.controls=true;element.autoplay=true;element.loop=true;element.playsInline=true;element.preload='metadata';bindSwipeGestures(element);element.play().catch(()=>{})}viewer.appendChild(element);element.style.opacity='0';element.style.transform='translate3d(0,0,0) scale(.985)';requestAnimationFrame(()=>{element.style.transition='opacity .18s ease,transform .18s ease';element.style.opacity='1';element.style.transform='translate3d(0,0,0) scale(1)'});$("zoomText").textContent='';updateViewerCounter()}
+  function cleanRenamedName(value){return String(value||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/,'')}
+  async function renameItem(item){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const oldName=item.name||'Tệp';
+    const value=prompt('Nhập tên mới (không tự thêm đuôi tệp):',oldName);
+    if(value===null)return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy thử đổi tên lại.',true);
+    const newName=cleanRenamedName(value);
+    if(!newName)return setStatus('Tên tệp không được để trống.',true);
+    try{
+      await db.ref(`media/${ownerUid}/${item.key}`).update({name:newName});
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      item.name=newName;
+      render();
+      renderMusic();
+      if($('modal').classList.contains('open')){
+        const nextIndex=shown.findIndex(entry=>entry.key===item.key);
+        if(nextIndex>=0){viewerIndex=nextIndex;updateViewerCounter()}
+      }
+      setStatus('Đã đổi tên tệp.',false,true);
+    }catch(error){
+      setStatus(`Không thể đổi tên: ${readableError(error)}`,true);
+    }
+  }
+  function openAt(position){if(!shown.length)return;if(!$("modal").classList.contains("open"))lastFocusedElement=document.activeElement;viewerIndex=(position+shown.length)%shown.length;resetViewer();const item=shown[viewerIndex],viewer=$("viewer");viewer.replaceChildren();$("viewerName").textContent=item.name||'Tệp';$("modal").setAttribute("aria-label",`Trình xem: ${item.name||"Tệp"}`);$("modal").classList.add('open');document.body.classList.add('modal-open');$("close").focus();const kind=typeOf(item);$('editCurrent').style.display=kind==='image'?'inline-flex':'none';const element=document.createElement(kind==='image'?'img':'video');element.id='view';element.src=item.url;if(kind==='image'){element.alt=item.name||'Ảnh';element.draggable=false;bindImageGestures(element)}else{element.controls=true;element.autoplay=true;element.loop=true;element.playsInline=true;element.preload='metadata';bindSwipeGestures(element);element.play().catch(()=>{})}viewer.appendChild(element);element.style.opacity='0';element.style.transform='translate3d(0,0,0) scale(.985)';requestAnimationFrame(()=>{element.style.transition='opacity .18s ease,transform .18s ease';element.style.opacity='1';element.style.transform='translate3d(0,0,0) scale(1)'});$("zoomText").textContent='';updateViewerCounter()}
   function resetViewer(){scale=1;offsetX=0;offsetY=0;gesturePointers.clear();pinchDistance=0;pinchScale=1;moved=false;updateTransform()}
   function updateViewerCounter(){const item=shown[viewerIndex];if(!item)return;const counterText=`${viewerIndex+1}/${shown.length}`,nameEl=$('viewerName');nameEl.classList.remove('is-long');nameEl.replaceChildren();const span=document.createElement('span');span.textContent=`${item.name||'Tệp'} · ${counterText}`;nameEl.appendChild(span);requestAnimationFrame(()=>{const trackWidth=span.getBoundingClientRect().width,boxWidth=nameEl.getBoundingClientRect().width;if(trackWidth>boxWidth+4){nameEl.classList.add('is-long');nameEl.style.setProperty('--marquee-distance',`${Math.min(-8,boxWidth-trackWidth)}px`)}})}
   function clampScale(value){return Math.max(1,Math.min(5,Number(value)||1))}
@@ -729,8 +935,80 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   function setEditorRatio(ratio){editorAspect=ratio;document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio===ratio));editorCrop=cropForAspect(editorAspectValue());renderEditorCrop();setEditorStatus('')}
   function setEditorFilter(filter){editorFilter=filter;document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter===filter));drawEditorPreview(true)}
   function resetEditorAdjustments(){editorRotation=0;editorFlipX=false;editorFlipY=false;editorBrightness=100;editorContrast=100;editorFilter='original';editorAspect='free';$('editorBrightness').value='100';$('editorContrast').value='100';$('brightnessValue').textContent='100%';$('contrastValue').textContent='100%';document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio==='free'));document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='original'));drawEditorPreview(false);setEditorStatus('Đã đặt lại các chỉnh sửa.')}
-  function openEditor(item,returnToViewer=false){if(!item||typeOf(item)!=='image')return setStatus('Chỉ có thể chỉnh sửa tệp hình ảnh.',true);if(uploadBusy)return setStatus('Hãy hoàn tất hoặc hủy tải lên trước khi chỉnh sửa.',true);editorItem=item;editorReturnToViewer=!!returnToViewer;editorReturnKey=item.key;if(returnToViewer)closeViewer();editorRotation=0;editorFlipX=false;editorFlipY=false;editorBrightness=100;editorContrast=100;editorFilter='original';editorAspect='free';editorCrop=null;editorDrag=null;editorSaving=false;$('editorFilename').textContent=item.name||'Ảnh';$('editorSave').disabled=false;$('editorSaveCopy').disabled=false;$('editorCancel').disabled=false;$('editorClose').disabled=false;$('editorReset').disabled=false;$('editorBrightness').value='100';$('editorContrast').value='100';$('brightnessValue').textContent='100%';$('contrastValue').textContent='100%';document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio==='free'));document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='original'));setEditorStatus('Đang tải ảnh…');editorEl.classList.add('open');document.body.classList.add('modal-open');const image=new Image();editorImage=image;image.onload=()=>{if(editorImage!==image)return;drawEditorPreview(false);setEditorStatus('Sẵn sàng chỉnh sửa.');$('editorFilename').textContent=`${item.name||'Ảnh'} · ${image.naturalWidth} × ${image.naturalHeight}`};image.onerror=()=>{if(editorImage!==image)return;setEditorStatus('Không thể mở ảnh này để chỉnh sửa. Hãy thử tải lại tệp.',true)};image.src=item.url;}
-  function closeEditor(restoreViewer=true){const shouldRestore=restoreViewer&&editorReturnToViewer,key=editorReturnKey;editorEl.classList.remove('open');document.body.classList.remove('modal-open');editorCrop=null;editorDrag=null;editorImage=null;editorItem=null;editorSaving=false;editorReturnToViewer=false;editorReturnKey=null;if(shouldRestore){const index=shown.findIndex(item=>item.key===key);if(index>=0)openAt(index)}else if(lastFocusedElement&&typeof lastFocusedElement.focus==='function'){lastFocusedElement.focus()}}
+  function openEditor(item,returnToViewer=false){
+    if(!item||typeOf(item)!=='image')return setStatus('Chỉ có thể chỉnh sửa tệp hình ảnh.',true);
+    if(uploadBusy)return setStatus('Hãy hoàn tất hoặc hủy tải lên trước khi chỉnh sửa.',true);
+    editorLastFocusedElement=returnToViewer?lastFocusedElement:document.activeElement;
+    editorItem=item;
+    editorReturnToViewer=!!returnToViewer;
+    editorReturnKey=item.key;
+    if(returnToViewer)closeViewer();
+    editorRotation=0;
+    editorFlipX=false;
+    editorFlipY=false;
+    editorBrightness=100;
+    editorContrast=100;
+    editorFilter='original';
+    editorAspect='free';
+    editorCrop=null;
+    editorDrag=null;
+    editorSaving=false;
+    $('editorFilename').textContent=item.name||'Ảnh';
+    $('editorSave').disabled=false;
+    $('editorSaveCopy').disabled=false;
+    $('editorCancel').disabled=false;
+    $('editorClose').disabled=false;
+    $('editorReset').disabled=false;
+    $('editorBrightness').value='100';
+    $('editorContrast').value='100';
+    $('brightnessValue').textContent='100%';
+    $('contrastValue').textContent='100%';
+    document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio==='free'));
+    document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='original'));
+    setEditorStatus('Đang tải ảnh…');
+    editorEl.classList.add('open');
+    document.body.classList.add('modal-open');
+    $('editorClose').focus();
+    const image=new Image();
+    editorImage=image;
+    image.onload=()=>{
+      if(editorImage!==image)return;
+      drawEditorPreview(false);
+      setEditorStatus('Sẵn sàng chỉnh sửa.');
+      $('editorFilename').textContent=`${item.name||'Ảnh'} · ${image.naturalWidth} × ${image.naturalHeight}`;
+    };
+    image.onerror=()=>{
+      if(editorImage!==image)return;
+      setEditorStatus('Không thể mở ảnh này để chỉnh sửa. Hãy thử tải lại tệp.',true);
+    };
+    image.src=item.url;
+  }
+  function closeEditor(restoreViewer=true){
+    const shouldRestore=restoreViewer&&editorReturnToViewer;
+    const key=editorReturnKey;
+    const restoreTarget=editorLastFocusedElement;
+    editorEl.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    editorCrop=null;
+    editorDrag=null;
+    editorImage=null;
+    editorItem=null;
+    editorSaving=false;
+    editorReturnToViewer=false;
+    editorReturnKey=null;
+    editorLastFocusedElement=null;
+    if(shouldRestore){
+      const index=shown.findIndex(item=>item.key===key);
+      if(index>=0){
+        openAt(index);
+        lastFocusedElement=restoreTarget;
+      }else if(restoreTarget&&restoreTarget.isConnected){
+        restoreTarget.focus();
+      }
+    }else if(restoreTarget&&restoreTarget.isConnected){
+      restoreTarget.focus();
+    }
+  }
   function editorCropPointerDown(event){if(!editorImage||editorSaving||event.button!==undefined&&event.button!==0)return;const stageRect=editorStage.getBoundingClientRect(),px=Math.max(0,Math.min(editorStage.clientWidth,event.clientX-stageRect.left)),py=Math.max(0,Math.min(editorStage.clientHeight,event.clientY-stageRect.top)),handle=event.target.closest('[data-handle]'),box=event.target.closest('#editorCropBox');let mode='create';if(handle)mode='resize';else if(box)mode='move';editorDrag={pointerId:event.pointerId,mode,handle:handle?handle.dataset.handle:'',startX:px,startY:py,startCrop:{...editorCrop}};try{editorStage.setPointerCapture(event.pointerId)}catch(_){}if(mode==='create')editorCrop={x:px,y:py,w:1,h:1};event.preventDefault();renderEditorCrop()}
   function cropWithinBounds(x,y,w,h){const bounds=editorBounds();w=Math.max(24,Math.min(bounds.w,w));h=Math.max(24,Math.min(bounds.h,h));return {x:Math.max(0,Math.min(bounds.w-w,x)),y:Math.max(0,Math.min(bounds.h-h,y)),w,h}}
   function cropDimensionsFromDrag(dx,dy,maxW,maxH,ratio){let w=Math.abs(dx),h=Math.abs(dy);if(ratio){if(w/Math.max(h,.001)>ratio)h=w/ratio;else w=h*ratio;const factor=Math.min(1,maxW/Math.max(w,.001),maxH/Math.max(h,.001));w*=factor;h*=factor}else{w=Math.min(w,maxW);h=Math.min(h,maxH)}return {w,h}}
@@ -745,7 +1023,52 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   function canvasBlob(canvas,mime,quality){return new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Trình duyệt không thể xuất ảnh.')),mime,quality)}catch(error){reject(error)}})}
   function blobToDataURL(blob){return new Promise((resolve,reject)=>{const fileReader=new FileReader();fileReader.onload=()=>resolve(fileReader.result);fileReader.onerror=()=>reject(new Error('Không thể đọc ảnh đã chỉnh sửa.'));fileReader.readAsDataURL(blob)})}
   function createEditedBlob(){if(!editorImage||!editorCrop||!editorDisplayScale)throw new Error('Ảnh chưa sẵn sàng để xuất.');const sourceW=editorImage.naturalWidth,sourceH=editorImage.naturalHeight,rotated=editorRotation%180!==0,outW=rotated?sourceH:sourceW,outH=rotated?sourceW:sourceH,transformed=document.createElement('canvas');transformed.width=outW;transformed.height=outH;const ctx=transformed.getContext('2d');if(!ctx)throw new Error('Trình duyệt không hỗ trợ xử lý ảnh.');ctx.save();ctx.translate(outW/2,outH/2);ctx.scale(editorFlipX?-1:1,editorFlipY?-1:1);ctx.rotate(editorRotation*Math.PI/180);ctx.filter=editorFilterCss();ctx.drawImage(editorImage,-sourceW/2,-sourceH/2,sourceW,sourceH);ctx.restore();const cropX=Math.max(0,Math.min(outW-1,Math.round(editorCrop.x/editorDisplayScale))),cropY=Math.max(0,Math.min(outH-1,Math.round(editorCrop.y/editorDisplayScale))),cropW=Math.max(1,Math.min(outW-cropX,Math.round(editorCrop.w/editorDisplayScale))),cropH=Math.max(1,Math.min(outH-cropY,Math.round(editorCrop.h/editorDisplayScale)));const output=document.createElement('canvas');output.width=cropW;output.height=cropH;const outputCtx=output.getContext('2d');if(!outputCtx)throw new Error('Không thể tạo ảnh kết quả.');outputCtx.drawImage(transformed,cropX,cropY,cropW,cropH,0,0,cropW,cropH);const sourceType=String(editorItem&&editorItem.type||'image/jpeg').toLowerCase(),mime=sourceType==='image/png'?'image/png':sourceType==='image/webp'?'image/webp':'image/jpeg';return canvasBlob(output,mime,mime==='image/jpeg'||mime==='image/webp'?.92:undefined).then(blob=>({blob,canvas:output}))}
-  async function saveEditedImage(makeCopy){if(!editorItem||!editorImage||editorSaving)return;const item=editorItem;editorSaving=true;['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=true);setEditorStatus('Đang xử lý và lưu ảnh…');try{const result=await createEditedBlob(),blob=result.blob;if(blob.size>MAX_BYTES)throw new Error(`Ảnh sau khi chỉnh sửa vượt giới hạn ${formatSize(MAX_BYTES)}. Hãy giảm vùng cắt hoặc chất lượng ảnh.`);const dataUrl=await blobToDataURL(blob);if(!user)throw new Error('Phiên đăng nhập đã hết. Hãy đăng nhập lại.');const newName=nameWithExtension(item.name,blob.type,makeCopy);if(makeCopy){const writeRef=db.ref(`media/${user.uid}`).push();await writeRef.set({url:dataUrl,type:blob.type,name:newName,size:blob.size,mode:item.mode||'media',createdAt:firebase.database.ServerValue.TIMESTAMP,editedAt:firebase.database.ServerValue.TIMESTAMP})}else{await db.ref(`media/${user.uid}/${item.key}`).update({url:dataUrl,type:blob.type,name:newName,size:blob.size,editedAt:firebase.database.ServerValue.TIMESTAMP});const updateItem=entry=>{if(entry&&entry.key===item.key){entry.url=dataUrl;entry.type=blob.type;entry.name=newName;entry.size=blob.size}};items.forEach(updateItem);shown.forEach(updateItem)}closeEditor(true);render();renderMusic();setStatus(makeCopy?'Đã lưu bản sao đã chỉnh sửa vào thư viện.':'Đã cập nhật ảnh trong thư viện.',false,true)}catch(error){console.error('Image editor save failed:',error);setEditorStatus(error&&error.message?error.message:'Không thể lưu ảnh đã chỉnh sửa.',true)}finally{editorSaving=false;if(editorEl.classList.contains('open'))['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=false)}}
+  async function saveEditedImage(makeCopy){
+    if(!editorItem||!editorImage||editorSaving)return;
+    const item=editorItem;
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setEditorStatus('Phiên đăng nhập đã hết. Hãy đăng nhập lại.',true);
+    editorSaving=true;
+    ['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=true);
+    setEditorStatus('Đang xử lý và lưu ảnh…');
+    try{
+      const result=await createEditedBlob();
+      const blob=result.blob;
+      if(blob.size>MAX_BYTES)throw new Error(`Ảnh sau khi chỉnh sửa vượt giới hạn ${formatSize(MAX_BYTES)}. Hãy giảm vùng cắt hoặc chất lượng ảnh.`);
+      const dataUrl=await blobToDataURL(blob);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)throw new Error('Tài khoản đã thay đổi. Ảnh chưa được lưu.');
+      const newName=nameWithExtension(item.name,blob.type,makeCopy);
+      if(makeCopy){
+        const writeRef=db.ref(`media/${ownerUid}`).push();
+        await writeRef.set({url:dataUrl,type:blob.type,name:newName,size:blob.size,mode:item.mode||'media',createdAt:firebase.database.ServerValue.TIMESTAMP,editedAt:firebase.database.ServerValue.TIMESTAMP});
+      }else{
+        await db.ref(`media/${ownerUid}/${item.key}`).update({url:dataUrl,type:blob.type,name:newName,size:blob.size,editedAt:firebase.database.ServerValue.TIMESTAMP});
+      }
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)throw new Error('Tài khoản đã thay đổi. Hãy tải lại thư viện để đồng bộ.');
+      const updateItem=entry=>{
+        if(entry&&entry.key===item.key&&!makeCopy){
+          entry.url=dataUrl;
+          entry.type=blob.type;
+          entry.name=newName;
+          entry.size=blob.size;
+        }
+      };
+      if(!makeCopy){
+        items.forEach(updateItem);
+        shown.forEach(updateItem);
+      }
+      closeEditor(true);
+      render();
+      renderMusic();
+      setStatus(makeCopy?'Đã lưu bản sao đã chỉnh sửa vào thư viện.':'Đã cập nhật ảnh trong thư viện.',false,true);
+    }catch(error){
+      console.error('Image editor save failed:',error);
+      setEditorStatus(error&&error.message?error.message:'Không thể lưu ảnh đã chỉnh sửa.',true);
+    }finally{
+      editorSaving=false;
+      if(editorEl.classList.contains('open'))['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=false);
+    }
+  }
   $('editorSave').onclick=()=>saveEditedImage(false);$('editorSaveCopy').onclick=()=>saveEditedImage(true);$('editorCancel').onclick=()=>closeEditor(true);$('editorClose').onclick=()=>closeEditor(true);editorEl.addEventListener('click',event=>{if(event.target===editorEl&&!editorSaving)closeEditor(true)});
   $('editCurrent').onclick=()=>{const item=shown[viewerIndex];if(item&&typeOf(item)==='image')openEditor(item,true)};
   document.addEventListener('keydown',event=>{if(!editorEl.classList.contains('open'))return;if(event.key==='Escape'&&!editorSaving){event.preventDefault();event.stopPropagation();closeEditor(true)}});
