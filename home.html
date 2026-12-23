@@ -664,7 +664,7 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   }
   const config={apiKey:'AIzaSyCmLLI3wHywsLB33QmJDSgUzQcfS3GJgso',authDomain:'haha-ba0bc.firebaseapp.com',projectId:'haha-ba0bc',messagingSenderId:'748739861694',appId:'1:748739861694:web:492d2a164fec150840d2ef',databaseURL:'https://haha-ba0bc-default-rtdb.asia-southeast1.firebasedatabase.app'};
   if(!firebase.apps.length)firebase.initializeApp(config);
-  const db=firebase.database(),auth=firebase.auth(),MAX_BYTES=7*1024*1024,MAX_DATA_URL_CHARS=10*1000*1000;
+  const db=firebase.database(),auth=firebase.auth(),MAX_BYTES=7*1000*1000,MAX_DATA_URL_CHARS=10*1000*1000;
   let user=null,mediaRef=null,items=[],shown=[],viewerIndex=-1,currentAudio=new Audio(),uploadBusy=false,uploadSession=null,activeCancel=null,reader=null,extractor=null,reorderMode=false,libraryView='all',touchReorder=null,dragKey=null,reorderFrame=0,pendingReorder=null,lastFocusedElement=null;
   let editorItem=null,editorImage=null,editorRotation=0,editorFlipX=false,editorFlipY=false,editorBrightness=100,editorContrast=100,editorFilter='original',editorAspect='free',editorCrop=null,editorDisplayScale=1,editorDrag=null,editorSaving=false,editorReturnToViewer=false,editorReturnKey=null,editorLastFocusedElement=null;
   let scale=1,offsetX=0,offsetY=0,gesturePointers=new Map(),pinchDistance=0,pinchScale=1,pinchStartX=0,pinchStartY=0,pinchStartOffsetX=0,pinchStartOffsetY=0,startX=0,startY=0,startTime=0,lastTap=0,moved=false,gestureMode='',rafId=0,switchTimer=0;
