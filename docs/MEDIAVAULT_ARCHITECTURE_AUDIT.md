@@ -11,6 +11,14 @@
 
 ## Thay đổi trong nhánh nâng cấp
 
+## Giao diện mới trong nhánh nâng cấp
+
+- Chuyển bố cục trang chính sang dashboard hai vùng: thanh điều hướng bên trái và workspace nội dung.
+- Thêm khu vực chào mừng, năm thẻ thống kê lấy từ thư viện thực tế, vùng upload riêng và tiêu đề thư viện theo danh mục đang chọn.
+- Bố cục desktop dùng lưới nội dung nhiều cột; trên màn hình nhỏ, sidebar chuyển thành thanh danh mục ngang và các thao tác được sắp xếp lại.
+- Thumbnail ảnh/video dùng `object-fit: contain` để không cắt nội dung; trình xem lớn vẫn giữ tỷ lệ gốc.
+- Giữ nguyên các ID và handler chính của upload, Auth, tìm kiếm, sắp xếp, trình xem, trình chỉnh sửa và trình phát.
+
 Các trường metadata mới là tùy chọn và tương thích với bản ghi cũ:
 
 | Trường | Ý nghĩa |
