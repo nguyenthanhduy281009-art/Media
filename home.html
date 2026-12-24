@@ -607,15 +607,359 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
 }
 
 
+.library-views{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:2px 0;overflow-x:auto;scrollbar-width:thin}.library-view{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.86);color:var(--muted);font-weight:750;font-size:12px;white-space:nowrap;transition:.18s ease}.library-view:hover{border-color:var(--line-strong);color:var(--ink)}.library-view.active{color:var(--primary-dark);background:var(--primary-soft);border-color:#d9cafa}.library-view span{min-width:20px;padding:2px 6px;border-radius:999px;background:rgba(16,24,40,.06);text-align:center;font-size:10px}.library-view.active span{background:rgba(127,86,217,.12)}.library-view:focus-visible{outline:3px solid rgba(127,86,217,.22);outline-offset:2px}.card-actions{flex-wrap:wrap;max-width:calc(100% - 12px);justify-content:flex-end}.card-action.icon{min-width:29px;padding:6px 7px;text-align:center}.card-action.favorite.active{background:#9d174d}.card-action.archive{background:rgba(105,65,198,.92)}.card-audio-visual{display:grid;place-items:center;width:100%;height:210px;color:#e9d5ff;font-size:62px;background:radial-gradient(circle at 50% 35%,rgba(157,114,239,.55),transparent 45%),linear-gradient(135deg,#1c2541,#111827)}.card-audio-visual span{display:grid;place-items:center;width:94px;height:94px;border:1px solid rgba(255,255,255,.16);border-radius:28px;background:rgba(255,255,255,.08);box-shadow:0 14px 35px rgba(0,0,0,.2)}.card img,.card video{object-fit:contain}@media(max-width:700px){.library-views{margin-bottom:10px;gap:6px}.library-view{min-height:36px;padding:7px 10px}.card-actions{gap:4px}.card-action.icon{min-width:25px;padding:5px 6px}}
+
+:root{
+  --bg:#f4f6fb;
+  --surface:#fff;
+  --surface-soft:#f8f9fc;
+  --ink:#182230;
+  --muted:#667085;
+  --line:#e8ebf2;
+  --line-strong:#d5dbe7;
+  --primary:#6554d9;
+  --primary-dark:#4f3fc4;
+  --primary-soft:#f0edff;
+  --shadow:0 8px 28px rgba(30,41,59,.055);
+  --shadow-strong:0 18px 48px rgba(30,41,59,.10);
+}
+html,body{min-width:320px;min-height:100%;background:var(--bg)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;display:flex;flex-direction:column;min-height:100vh;height:100vh;padding:28px 18px 18px;background:#fff;border-right:1px solid var(--line);z-index:10}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 8px 34px}
+.brand-mark{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;color:#fff;font-size:21px;font-weight:900;background:linear-gradient(145deg,#7968eb,#5542c7);box-shadow:0 8px 18px rgba(101,84,217,.24)}
+.sidebar-brand-copy{display:grid;gap:3px;min-width:0}
+.sidebar-brand-copy strong{font-size:17px;letter-spacing:-.5px}
+.sidebar-brand-copy small{font-size:11px;color:#98a2b3}
+.sidebar-section-label{padding:0 10px 10px;color:#98a2b3;font-size:10px;font-weight:850;letter-spacing:1.15px}
+.sidebar-nav{display:grid;gap:5px}
+.sidebar-link{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 11px;border:1px solid transparent;border-radius:11px;text-align:left;color:#667085;background:transparent;font-size:13px;font-weight:650;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.sidebar-link:hover{background:#f7f8fc;color:#344054}
+.sidebar-link.active{color:#5343c5;background:#f0edff;border-color:#e9e5ff}
+.sidebar-link-icon{display:grid;place-items:center;width:22px;font-size:18px}
+.sidebar-link-count{margin-left:auto;min-width:22px;padding:3px 6px;border-radius:20px;background:rgba(16,24,40,.045);color:#7b8494;text-align:center;font-size:10px;font-weight:800}
+.sidebar-link.active .sidebar-link-count{color:#5948ca;background:#e4dfff}
+.sidebar-divider{height:1px;margin:23px 4px 22px;background:var(--line)}
+.sidebar-types{display:grid;gap:13px;padding:3px 11px;color:#667085;font-size:12px;font-weight:600}
+.sidebar-types span{display:flex;align-items:center;gap:10px}
+.type-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.image-dot{background:#7d72e9}.video-dot{background:#e4a34c}.audio-dot{background:#42a99a}
+.sidebar-spacer{flex:1}
+.sidebar-footer{display:grid;gap:13px;padding:15px 5px 0;border-top:1px solid var(--line)}
+.sidebar-connection{display:flex;align-items:center;gap:8px;padding:0 7px;color:#667085;font-size:11px;font-weight:650}
+.connection-indicator{width:8px;height:8px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 3px #e8f8f0}
+#connectionStatus.offline .connection-indicator{background:#f04438;box-shadow:0 0 0 3px #feeceb}
+.sidebar-account{display:flex;align-items:center;gap:10px;padding:9px 7px;border-radius:12px;background:#f8f9fc;min-width:0}
+.account-avatar{display:grid;place-items:center;width:34px;height:34px;flex:0 0 auto;border-radius:11px;background:#e9e5ff;color:#5948ca;font-size:13px;font-weight:850}
+.account-copy{display:grid;gap:3px;min-width:0}
+.account-copy strong{font-size:10px;color:#667085;font-weight:700}
+.account-copy small{max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#344054;font-size:11px;font-weight:700}
+.sidebar-logout{display:flex;align-items:center;gap:9px;min-height:38px;padding:0 9px;border:0;border-radius:10px;color:#667085;background:transparent;text-align:left;font-size:12px;font-weight:650}
+.sidebar-logout:hover{color:#b42318;background:#fff3f1}
+.app-main{min-width:0}
+.app{width:100%;max-width:1570px;margin:0 auto;padding:28px clamp(20px,3.2vw,48px) 64px}
+.workspace-topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px}
+.workspace-heading{min-width:0}
+.workspace-eyebrow,.section-kicker,.welcome-kicker{margin:0 0 7px;color:#8679d9;font-size:9px;font-weight:900;letter-spacing:1.45px}
+.workspace-heading h1{margin:0;color:#202939;font-size:25px;line-height:1.2;letter-spacing:-.8px}
+.workspace-heading>p:last-child{margin:6px 0 0;color:#8791a2;font-size:12px;line-height:1.5}
+.workspace-actions{align-items:center;gap:10px}
+.topbar-action{display:inline-flex;align-items:center;gap:8px;min-height:39px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#475467;font-size:12px;font-weight:750;box-shadow:0 2px 8px rgba(16,24,40,.025)}
+.topbar-action:hover{border-color:#d7d1fb;background:#faf9ff;color:#5747c9}
+.topbar-action span{font-size:17px}
+.topbar-user-dot{width:10px;height:10px;border:3px solid #d9d3ff;border-radius:50%;background:#7162df}
+.welcome-panel{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:176px;margin-bottom:20px;padding:29px 34px;overflow:hidden;border:1px solid rgba(116,100,220,.15);border-radius:22px;background:linear-gradient(112deg,#26244d 0%,#49428f 55%,#6e65c8 100%);box-shadow:0 14px 32px rgba(56,48,129,.13)}
+.welcome-copy{position:relative;z-index:2;max-width:550px}
+.welcome-kicker{color:#c4bdff;letter-spacing:1.7px}
+.welcome-copy h2{margin:0;color:#fff;font-size:clamp(22px,2.4vw,30px);line-height:1.2;letter-spacing:-.8px}
+.welcome-copy p{max-width:470px;margin:9px 0 0;color:rgba(255,255,255,.72);font-size:12px;line-height:1.65}
+.welcome-decoration{position:absolute;right:4%;top:0;width:300px;height:100%;opacity:.9}
+.decoration-orbit{position:absolute;display:block;border:1px solid rgba(255,255,255,.13);border-radius:50%;transform:rotate(-25deg)}
+.orbit-one{width:240px;height:150px;right:8px;top:14px}
+.orbit-two{width:180px;height:112px;right:38px;top:34px}
+.decoration-tile{position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.24);border-radius:18px;color:#fff;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);box-shadow:0 14px 30px rgba(24,20,67,.18)}
+.tile-one{right:144px;top:36px;width:62px;height:62px;font-size:27px;transform:rotate(-12deg)}
+.tile-two{right:53px;top:74px;width:54px;height:54px;font-size:24px;transform:rotate(12deg)}
+.tile-three{right:205px;top:95px;width:43px;height:43px;font-size:17px;transform:rotate(8deg)}
+.metrics-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:21px}
+.metric-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:126px;padding:15px 16px 14px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+.metric-primary{border-color:#e1dcff;background:linear-gradient(145deg,#fff 0%,#f7f5ff 100%)}
+.metric-icon{display:grid;place-items:center;width:31px;height:31px;margin-bottom:10px;border-radius:10px;color:#6654d7;background:#f0edff;font-size:17px}
+.image-metric{color:#5d7bd6;background:#eef3ff}.video-metric{color:#c18a3e;background:#fff5e7}.audio-metric{color:#238e81;background:#e9f8f5}.storage-metric-icon{color:#667085;background:#f0f2f6}
+.metric-label{color:#8a94a5;font-size:9px;font-weight:850;letter-spacing:.8px}
+.metric-value{margin-top:3px;color:#202939;font-size:27px;font-weight:850;letter-spacing:-.9px;line-height:1.15}
+.metric-note{margin-top:5px;color:#98a2b3;font-size:10px;line-height:1.4}
+.metric-storage-value{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-panel{display:grid;grid-template-columns:minmax(190px,.65fr) minmax(0,1.35fr);gap:20px;align-items:center;margin-bottom:29px;padding:21px 23px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.upload-panel-heading h2{margin:0;color:#253044;font-size:17px;letter-spacing:-.4px}
+.upload-panel-heading p{margin:6px 0 0;color:#8a94a5;font-size:11px;line-height:1.5}
+.upload-heading-icon{display:none}
+.upload-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.picker{display:flex;align-items:center;gap:11px;min-width:190px;flex:1;max-width:none;padding:10px 12px;border:1px dashed #c9c4f0;border-radius:12px;background:#faf9ff;color:#6554d9;white-space:normal}
+.drop-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:#eeebff;color:#6250d2;font-size:21px}
+.drop-copy{min-width:0}
+.drop-copy strong{font-size:11px}
+.drop-copy small{display:block;margin-top:3px;color:#8e98a9;font-size:9px;white-space:normal}
+.upload-row .btn{min-height:39px;padding:9px 12px;font-size:10px}
+.upload-row .primary{background:linear-gradient(135deg,#6554d9,#8271ea)}
+.upload-row .ghost{background:#fff}
+.upload-row .hint,.upload-row .status,.upload-row .progress-wrap{flex-basis:100%}
+.hint{margin-top:1px;color:#919aaa;font-size:10px}
+.status{min-height:15px;margin-top:0;color:#6654d7;font-size:10px}
+.status.error{color:#d92d20}.status.success{color:#039855}
+.progress-wrap{height:6px;margin-top:0}
+.library-section{min-width:0}
+.library-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:13px}
+.library-section-heading h2{margin:0;color:#253044;font-size:19px;letter-spacing:-.55px}
+.library-section-heading p{margin:5px 0 0;color:#8a94a5;font-size:11px}
+.library-total{padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#667085;font-size:10px;font-weight:750;white-space:nowrap}
+.toolbar{display:flex;align-items:center;gap:9px;margin-bottom:15px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.search-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#98a2b3}
+.search-wrap>span{font-size:21px;line-height:1}
+.search{width:100%;min-width:0;padding:10px 0;border:0!important;outline:0!important;background:transparent;box-shadow:none!important;color:#344054;font-size:11px}
+.search-wrap:focus-within{border-color:#aba1ed;box-shadow:0 0 0 3px rgba(101,84,217,.09)}
+.select{min-height:40px;padding:9px 30px 9px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#667085;font-size:10px}
+.reorder-btn{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:10px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-height:170px}
+.empty{display:grid;place-content:center;justify-items:center;gap:5px;min-height:240px;padding:35px 18px;border:1px dashed #d6dbe6;border-radius:17px;background:#fff;color:#98a2b3}
+.empty b{margin:0;color:#344054;font-size:15px}
+.empty span{max-width:390px;color:#8a94a5;font-size:11px;line-height:1.6}
+.card{min-width:0;min-height:0;overflow:hidden;border:1px solid #e9ecf2;border-radius:15px;background:#fff;box-shadow:0 3px 13px rgba(16,24,40,.035);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);border-color:#dcd8f6;box-shadow:0 12px 25px rgba(30,41,59,.10)}
+.card:focus-visible{outline:3px solid rgba(101,84,217,.25);outline-offset:3px}
+.card img,.card video,.card-audio-visual{display:block;width:100%;height:clamp(145px,16vw,220px);object-fit:contain;background:#f1f3f8}
+.card img,.card video{padding:7px}
+.card-audio-visual{background:radial-gradient(circle at 50% 35%,#e5dfff 0%,#f5f3ff 54%,#f0f2f8 100%);color:#6554d9}
+.card-audio-visual span{width:69px;height:69px;border:1px solid rgba(101,84,217,.15);border-radius:22px;background:rgba(255,255,255,.68);box-shadow:0 6px 20px rgba(101,84,217,.10)}
+.card-info{position:relative;inset:auto;padding:12px 12px 5px;color:#344054;background:#fff;font-size:10px}
+.card-info b.card-name{margin-bottom:5px;color:#253044;font-size:11px}
+.card-info b.card-name span{padding-right:18px}
+.card-info>span{color:#98a2b3;opacity:1;font-size:9px;letter-spacing:.1px}
+.card-actions{position:relative;top:auto;right:auto;display:flex;justify-content:flex-start;gap:5px;flex-wrap:nowrap;max-width:none;padding:7px 9px 10px;opacity:1}
+.card-action{min-height:28px;padding:5px 8px;border:1px solid #edf0f5;border-radius:8px;color:#667085;background:#fff;font-size:10px;backdrop-filter:none}
+.card-action:hover{border-color:#d8d2fb;background:#f8f7ff;color:#5948ca}
+.card-action.delete{border-color:#fce0dc;color:#c43227;background:#fff7f5}
+.card-action.favorite.active{border-color:#f8d7e5;color:#c11574;background:#fff3f8}
+.card-action.archive{border-color:#e7e3fb;color:#6654d9;background:#f7f5ff}
+.card-action.edit{border-color:#e7e3fb;color:#6654d9;background:#f7f5ff}
+.card-action.icon{min-width:27px;padding:5px 6px}
+.music-menu{top:48px;right:0;border-color:var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow-strong)}
+.music-menu.open{display:block}
+.modal .viewer img,.modal .viewer video{max-width:calc(100vw - 120px);max-height:calc(100dvh - 120px);object-fit:contain}
+#modal .viewer-name{bottom:max(16px,env(safe-area-inset-bottom))}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(101,84,217,.2);outline-offset:2px}
+@media(max-width:1250px){.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.upload-panel{grid-template-columns:1fr}.upload-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}.upload-heading-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#f0edff;color:#6554d9;font-size:21px}}
+@media(max-width:900px){.app-shell{grid-template-columns:218px minmax(0,1fr)}.sidebar{padding:22px 13px 15px}.app{padding:23px 20px 48px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-decoration{right:-8%}.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+  .app-shell{display:block}
+  .sidebar{position:sticky;top:0;display:block;width:100%;height:auto;min-height:0;padding:10px 12px 9px;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(16,24,40,.045)}
+  .sidebar-brand{padding:0 3px 10px;gap:9px}
+  .brand-mark{width:34px;height:34px;border-radius:11px;font-size:17px}
+  .sidebar-brand-copy strong{font-size:14px}
+  .sidebar-brand-copy small{font-size:9px}
+  .sidebar-section-label,.sidebar-divider,.sidebar-types,.sidebar-spacer,.sidebar-footer{display:none}
+  .sidebar-nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none}
+  .sidebar-nav::-webkit-scrollbar{display:none}
+  .sidebar-link{width:auto;min-height:34px;flex:0 0 auto;gap:6px;padding:0 9px;border-radius:9px;font-size:10px}
+  .sidebar-link-icon{width:auto;font-size:13px}
+  .sidebar-link-count{min-width:17px;padding:2px 4px;font-size:9px}
+  .app{padding:20px 13px 40px}
+  .workspace-topbar{align-items:flex-start;margin-bottom:18px}
+  .workspace-heading h1{font-size:21px}
+  .workspace-heading>p:last-child{max-width:300px;font-size:10px}
+  .workspace-actions{gap:5px}
+  .topbar-action{min-height:34px;padding:0 9px;font-size:10px}
+  .topbar-user-dot{display:none}
+  .welcome-panel{min-height:142px;padding:22px 20px;border-radius:17px}
+  .welcome-copy h2{max-width:340px;font-size:23px}
+  .welcome-copy p{max-width:300px;font-size:10px}
+  .welcome-decoration{right:-35%;opacity:.52}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+  .metric-card{min-height:110px;padding:12px}
+  .metric-card:last-child{grid-column:1/-1;min-height:94px}
+  .metric-value{font-size:24px}
+  .upload-panel{gap:13px;padding:16px 14px;border-radius:15px}
+  .upload-panel-heading h2{font-size:15px}
+  .upload-panel-heading p{font-size:10px}
+  .upload-row{gap:7px}
+  .picker{min-width:100%;padding:9px}
+  .upload-row .btn{flex:1;min-width:0;padding:8px 6px;font-size:9px}
+  .library-section-heading{align-items:flex-start}
+  .library-section-heading h2{font-size:16px}
+  .library-section-heading p{max-width:260px;font-size:10px}
+  .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .search-wrap{grid-column:1/-1;min-height:38px}
+  .select,.reorder-btn{width:100%;min-width:0;min-height:37px;padding:8px;font-size:10px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card img,.card video,.card-audio-visual{height:clamp(132px,42vw,185px)}
+  .card-info{padding:9px 9px 3px}
+  .card-info b.card-name{font-size:10px}
+  .card-actions{gap:4px;padding:6px 7px 8px;overflow-x:auto;scrollbar-width:none}
+  .card-actions::-webkit-scrollbar{display:none}
+  .card-action{min-height:26px;padding:4px 6px;font-size:9px;white-space:nowrap}
+  .card-action.icon{min-width:25px;padding:4px 5px}
+}
+@media(max-width:390px){.app{padding-right:10px;padding-left:10px}.metrics-grid{gap:7px}.metric-label{font-size:8px}.metric-note{font-size:9px}.workspace-topbar{gap:8px}.workspace-actions .topbar-action{padding:0 7px}.welcome-panel{padding:19px 16px}.welcome-copy h2{font-size:21px}.card img,.card video,.card-audio-visual{height:132px}}
+@media(prefers-reduced-motion:reduce){.card,.sidebar-link,.library-view,.topbar-action{transition:none}}
+
+/* Album navigation, selection and picker */
+.album-section-label{margin-top:1px}
+.albums-nav{gap:4px;margin-bottom:4px}
+.album-nav-row{display:flex;align-items:center;gap:3px;min-width:0}
+.album-link{flex:1;min-width:0;min-height:38px;padding-right:8px}
+.album-nav-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album-nav-actions{display:flex;gap:2px;opacity:.45;transition:opacity .15s ease}
+.album-nav-row:hover .album-nav-actions,.album-nav-row:focus-within .album-nav-actions{opacity:1}
+.album-nav-action{display:grid;place-items:center;width:27px;height:29px;padding:0;border:0;border-radius:8px;color:#7b8494;background:transparent;font-size:12px}
+.album-nav-action:hover{color:#5948ca;background:#f0edff}
+.album-nav-action.delete:hover{color:#b42318;background:#fff0ee}
+.album-empty{padding:6px 10px;color:#98a2b3;font-size:10px;line-height:1.45}
+.album-picker-modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(16,24,40,.54);backdrop-filter:blur(5px)}
+.album-picker-modal.open{display:flex}
+.album-dialog{width:min(440px,100%);max-height:min(640px,calc(100dvh - 36px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.7);border-radius:20px;background:#fff;box-shadow:0 26px 80px rgba(16,24,40,.28)}
+.album-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 21px 12px}
+.album-dialog-header h2{margin:0;color:#202939;font-size:18px;letter-spacing:-.35px}
+.album-dialog-header p{margin:6px 0 0;color:#7b8494;font-size:11px;line-height:1.5}
+.album-picker-list{display:grid;gap:5px;min-height:68px;overflow:auto;padding:6px 19px 14px;overscroll-behavior:contain}
+.album-picker-option{display:flex;align-items:center;gap:11px;min-height:48px;padding:8px 11px;border:1px solid #eceef3;border-radius:12px;color:#344054;background:#fff;font-size:12px;font-weight:650;cursor:pointer}
+.album-picker-option:hover{border-color:#d8d2fb;background:#faf9ff}
+.album-picker-option input{width:17px;height:17px;flex:0 0 auto;accent-color:#6554d9}
+.album-picker-option span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album-picker-empty{padding:13px;border:1px dashed #d8dde7;border-radius:12px;color:#7b8494;font-size:11px;line-height:1.55}
+.album-picker-status{min-height:18px;padding:0 21px;color:#b42318;font-size:11px;line-height:1.5}
+.album-dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px 18px;border-top:1px solid #eef0f4}
+.album-dialog-actions>div{display:flex;gap:8px}
+.album-dialog-actions .btn{min-height:37px}
+.bulk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;padding:10px 12px;border:1px solid #e5e1fb;border-radius:13px;background:#faf9ff}
+.bulk-count{flex:0 0 auto;color:#5343c5;font-size:11px;font-weight:800}
+.bulk-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.bulk-action{min-height:32px;padding:6px 9px;border:1px solid #e4e7ec;border-radius:9px;color:#475467;background:#fff;font-size:10px;font-weight:750}
+.bulk-action:hover:not(:disabled){border-color:#d8d2fb;color:#5948ca;background:#fff}
+.bulk-action.danger{color:#b42318;border-color:#f7d9d5;background:#fff8f7}
+.bulk-action:disabled{opacity:.45;cursor:not-allowed}
+.card.selected{border-color:#7464dc;box-shadow:0 0 0 3px rgba(101,84,217,.19),0 8px 24px rgba(30,41,59,.08)}
+.card-select{position:absolute;z-index:4;top:10px;left:10px;width:21px;height:21px;margin:0;accent-color:#6554d9;filter:drop-shadow(0 1px 2px rgba(16,24,40,.2));cursor:pointer}
+.card-select[hidden],[hidden]{display:none!important}
+@media(max-width:680px){
+  .albums-nav{display:flex;gap:6px;overflow-x:auto;margin:0;padding:0 0 2px;scrollbar-width:none}
+  .albums-nav::-webkit-scrollbar{display:none}
+  .album-nav-row{flex:0 0 auto;width:auto}
+  .album-link{min-height:32px;padding:0 8px;border:1px solid #eceef3;background:#fff;font-size:10px}
+  .album-nav-actions{opacity:1}
+  .album-nav-action{width:24px;height:26px}
+  .album-empty{flex:0 0 auto;padding:8px}
+  .bulk-toolbar{align-items:flex-start;flex-direction:column;gap:8px;padding:9px}
+  .bulk-actions{width:100%;justify-content:flex-start}
+  .bulk-action{flex:1;min-width:72px;padding:6px 7px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.album-nav-actions{transition:none}}
+
 </style>
 </head>
 <body>
 <div id="appLoading" aria-live="polite" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#f7f8fc;color:#667085;font:700 13px system-ui">Đang tải MediaVault…</div>
-<main class="app">
-<header class="top"><div class="brand"><div class="mark" aria-hidden="true">M</div><div><h1>MediaVault</h1><div class="sub">Thư viện riêng tư của bạn</div></div></div><div class="actions"><div class="account-chip" title="Tài khoản đang đăng nhập"><span class="account-dot" aria-hidden="true"></span><span id="accountEmail">Tài khoản cá nhân</span></div><div class="connection-chip" id="connectionStatus" role="status"><span class="account-dot" aria-hidden="true"></span><span id="connectionLabel">Đang kết nối</span></div><button class="btn ghost" id="musicBtn" type="button" aria-expanded="false">Nhạc</button><div id="musicMenu" class="music-menu" aria-label="Danh sách âm thanh"></div><button class="btn ghost" id="logout" type="button">Đăng xuất</button></div></header>
-<section class="hero"><div class="panel"><h2>Thêm tệp mới</h2><p>Chọn một hoặc nhiều tệp, sau đó chọn cách lưu.</p><div class="upload-row"><label class="picker" id="dropZone"><span class="drop-icon" aria-hidden="true">↑</span><span class="drop-copy"><strong id="fileName" class="file-name">Chọn ảnh, video hoặc âm thanh</strong><small>Kéo thả tệp vào đây hoặc nhấn để chọn từ thiết bị</small></span><input id="fileInput" type="file" accept="image/*,video/*,audio/*" multiple aria-label="Chọn tệp media"></label><button id="uploadMedia" class="btn primary" type="button">Tải ảnh/video</button><button id="uploadAudio" class="btn ghost" type="button">Tải âm thanh</button><button id="cancelUpload" class="btn ghost cancel" type="button">Hủy</button><div class="hint">Ảnh/video vào thư viện; âm thanh chỉ vào Nhạc. Giới hạn 10 MB/tệp để phù hợp giới hạn ghi của Realtime Database. Tệp được lưu riêng theo tài khoản.</div><div id="progressWrap" class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div><div id="status" class="status" role="status" aria-live="polite"></div></div></div><div class="panel stat-panel"><div class="stat-head"><div><span class="stat-label">TỔNG QUAN THƯ VIỆN</span><h2>Không gian của bạn</h2><span class="stat-description" id="details">0 ảnh · 0 video · 0 âm thanh</span></div><span class="stat-icon" aria-hidden="true">▦</span></div><div class="stats-grid"><div class="stat-tile"><span>Đang hiển thị</span><strong class="stat-num" id="count">0</strong><small>Theo bộ lọc hiện tại</small></div><div class="stat-tile"><span>Hình ảnh</span><strong id="imageCount" class="stat-value">0</strong><small>Trong thư viện</small></div><div class="stat-tile"><span>Video</span><strong id="videoCount" class="stat-value">0</strong><small>Trong thư viện</small></div><div class="stat-tile"><span>Âm thanh</span><strong id="audioCount" class="stat-value">0</strong><small>Trong danh sách Nhạc</small></div></div><div class="storage-summary"><span>Tổng dung lượng tệp gốc</span><strong id="storageUsed">0 B</strong></div></div></section>
-<section class="toolbar"><input id="search" class="search" type="search" placeholder="Tìm tệp…" aria-label="Tìm tệp"><select id="filter" class="select" aria-label="Lọc loại tệp"><option value="all">Tất cả</option><option value="image">Hình ảnh</option><option value="video">Video</option></select><select id="sort" class="select" aria-label="Sắp xếp"><option value="new">Mới nhất</option><option value="old">Cũ nhất</option><option value="name">Tên A-Z</option><option value="custom">Tùy chỉnh</option></select><button id="reorderBtn" class="btn ghost reorder-btn" type="button" aria-pressed="false">Sắp xếp</button></section><section id="gallery" class="gallery" aria-live="polite"></section>
-</main>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Điều hướng MediaVault">
+    <div class="sidebar-brand">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="sidebar-brand-copy"><strong>MediaVault</strong><small>Không gian cá nhân</small></span>
+    </div>
+    <div class="sidebar-section-label">THƯ VIỆN</div>
+    <nav class="sidebar-nav" aria-label="Danh mục thư viện">
+      <button class="sidebar-link active" type="button" data-library-view="all" aria-pressed="true"><span class="sidebar-link-icon">▦</span><span>Tất cả nội dung</span><span class="sidebar-link-count" data-view-count="all">0</span></button>
+      <button class="sidebar-link" type="button" data-library-view="favorites" aria-pressed="false"><span class="sidebar-link-icon">♡</span><span>Yêu thích</span><span class="sidebar-link-count" data-view-count="favorites">0</span></button>
+      <button class="sidebar-link" type="button" data-library-view="archive" aria-pressed="false"><span class="sidebar-link-icon">▣</span><span>Đã lưu trữ</span><span class="sidebar-link-count" data-view-count="archive">0</span></button>
+      <button class="sidebar-link" type="button" data-library-view="trash" aria-pressed="false"><span class="sidebar-link-icon">⌫</span><span>Thùng rác</span><span class="sidebar-link-count" data-view-count="trash">0</span></button>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label album-section-label">ALBUM</div>
+    <div id="albumNav" class="sidebar-nav albums-nav" aria-label="Các album của bạn"></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">LOẠI NỘI DUNG</div>
+    <div class="sidebar-types">
+      <span><i class="type-dot image-dot"></i> Hình ảnh</span>
+      <span><i class="type-dot video-dot"></i> Video</span>
+      <span><i class="type-dot audio-dot"></i> Âm thanh</span>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+      <div class="sidebar-connection" id="connectionStatus" role="status"><span class="connection-indicator" aria-hidden="true"></span><span id="connectionLabel">Đang kết nối</span></div>
+      <div class="sidebar-account"><span class="account-avatar" aria-hidden="true">U</span><span class="account-copy"><strong>Tài khoản đang dùng</strong><small id="accountEmail">Tài khoản cá nhân</small></span></div>
+      <button class="sidebar-logout" id="logout" type="button"><span aria-hidden="true">↪</span> Đăng xuất</button>
+    </div>
+  </aside>
+  <div class="app-main">
+    <main class="app">
+      <header class="workspace-topbar">
+        <div class="workspace-heading">
+          <p class="workspace-eyebrow" id="pageEyebrow">KHÔNG GIAN CỦA BẠN</p>
+          <h1 id="libraryHeading">Thư viện của bạn</h1>
+          <p id="workspaceSubtitle">Tất cả hình ảnh, video và âm thanh được sắp xếp tại một nơi.</p>
+        </div>
+        <div class="actions workspace-actions">
+          <button class="topbar-action" id="createAlbumBtn" type="button" title="Tạo album mới"><span aria-hidden="true">＋</span> Album</button>
+          <button class="topbar-action" id="musicBtn" type="button" aria-expanded="false"><span aria-hidden="true">♫</span> Nhạc</button>
+          <div id="musicMenu" class="music-menu" aria-label="Danh sách âm thanh"></div>
+          <span class="topbar-user-dot" aria-hidden="true"></span>
+        </div>
+      </header>
+      <section class="welcome-panel">
+        <div class="welcome-copy">
+          <span class="welcome-kicker">MEDIA LIBRARY</span>
+          <h2>Mọi khoảnh khắc, trong tầm tay.</h2>
+          <p>Quản lý bộ sưu tập cá nhân của bạn một cách gọn gàng, riêng tư và dễ dàng.</p>
+        </div>
+        <div class="welcome-decoration" aria-hidden="true"><span class="decoration-orbit orbit-one"></span><span class="decoration-orbit orbit-two"></span><span class="decoration-tile tile-one">▧</span><span class="decoration-tile tile-two">♫</span><span class="decoration-tile tile-three">▶</span></div>
+      </section>
+      <section class="metrics-grid" aria-label="Tổng quan thư viện">
+        <article class="metric-card metric-primary"><div class="metric-icon">▦</div><span class="metric-label">ĐANG HIỂN THỊ</span><strong class="metric-value" id="count">0</strong><span class="metric-note">Theo danh mục hiện tại</span></article>
+        <article class="metric-card"><div class="metric-icon image-metric">▧</div><span class="metric-label">HÌNH ẢNH</span><strong class="metric-value" id="imageCount">0</strong><span class="metric-note">Trong thư viện</span></article>
+        <article class="metric-card"><div class="metric-icon video-metric">▶</div><span class="metric-label">VIDEO</span><strong class="metric-value" id="videoCount">0</strong><span class="metric-note">Trong thư viện</span></article>
+        <article class="metric-card"><div class="metric-icon audio-metric">♫</div><span class="metric-label">ÂM THANH</span><strong class="metric-value" id="audioCount">0</strong><span class="metric-note">Trong thư viện</span></article>
+        <article class="metric-card storage-metric"><div class="metric-icon storage-metric-icon">◫</div><span class="metric-label">DUNG LƯỢNG TỆP GỐC</span><strong class="metric-value metric-storage-value" id="storageUsed">0 B</strong><span class="metric-note" id="details">0 ảnh · 0 video · 0 âm thanh</span></article>
+      </section>
+      <section class="upload-panel" aria-labelledby="uploadHeading">
+        <div class="upload-panel-heading"><div><span class="section-kicker">THÊM VÀO THƯ VIỆN</span><h2 id="uploadHeading">Tải lên nội dung mới</h2><p>Chọn tệp trên thiết bị hoặc kéo thả trực tiếp vào khu vực bên dưới.</p></div><span class="upload-heading-icon" aria-hidden="true">↑</span></div>
+        <div class="upload-row">
+          <label class="picker" id="dropZone"><span class="drop-icon" aria-hidden="true">＋</span><span class="drop-copy"><strong id="fileName" class="file-name">Chọn ảnh, video hoặc âm thanh</strong><small>Kéo thả tại đây hoặc nhấn để duyệt tệp</small></span><input id="fileInput" type="file" accept="image/*,video/*,audio/*" multiple aria-label="Chọn tệp media"></label>
+          <button id="uploadMedia" class="btn primary" type="button">Tải ảnh / video</button>
+          <button id="uploadAudio" class="btn ghost" type="button">Tải âm thanh</button>
+          <button id="cancelUpload" class="btn ghost cancel" type="button">Hủy</button>
+          <div class="hint">Giới hạn 7 MB/tệp theo thiết kế lưu trữ Base64 hiện tại. Tệp được lưu riêng theo tài khoản.</div>
+          <div id="progressWrap" class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="library-section" aria-labelledby="gallerySectionTitle">
+        <div class="library-section-heading">
+          <div><span class="section-kicker">BỘ SƯU TẬP CỦA BẠN</span><h2 id="gallerySectionTitle">Nội dung trong thư viện</h2><p id="libraryDescription">Duyệt, tìm kiếm và quản lý tất cả nội dung của bạn.</p></div>
+          <span class="library-total" id="libraryTotal">0 mục</span>
+        </div>
+        <section class="toolbar">
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" class="search" type="search" placeholder="Tìm theo tên tệp…" aria-label="Tìm tệp"></label>
+          <select id="filter" class="select" aria-label="Lọc loại tệp"><option value="all">Mọi định dạng</option><option value="image">Hình ảnh</option><option value="video">Video</option><option value="audio">Âm thanh</option></select>
+          <select id="sort" class="select" aria-label="Sắp xếp"><option value="new">Mới nhất</option><option value="old">Cũ nhất</option><option value="name">Tên A-Z</option><option value="custom">Tùy chỉnh</option></select>
+          <button id="reorderBtn" class="btn ghost reorder-btn" type="button" aria-pressed="false">↕ Sắp xếp</button>
+          <button id="selectionToggle" class="btn ghost reorder-btn" type="button" aria-pressed="false">Chọn nhiều</button>
+        </section>
+        <section id="bulkToolbar" class="bulk-toolbar" aria-label="Thao tác với các mục đã chọn" hidden>
+          <span id="bulkCount" class="bulk-count">0 mục đã chọn</span>
+          <div class="bulk-actions">
+            <button id="bulkAlbum" class="bulk-action" type="button">Album</button>
+            <button id="bulkFavorite" class="bulk-action" type="button">Yêu thích</button>
+            <button id="bulkArchive" class="bulk-action" type="button">Lưu trữ</button>
+            <button id="bulkTrash" class="bulk-action danger" type="button">Thùng rác</button>
+            <button id="bulkRestore" class="bulk-action" type="button" hidden>Khôi phục</button>
+            <button id="bulkDeletePermanent" class="bulk-action danger" type="button" hidden>Xóa vĩnh viễn</button>
+            <button id="bulkClear" class="bulk-action" type="button">Hủy chọn</button>
+          </div>
+        </section>
+        <section id="gallery" class="gallery" aria-live="polite"></section>
+      </section>
+    </main>
+  </div>
+</div>
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Trình xem media" aria-describedby="viewerName"><button id="editCurrent" class="edit-current" type="button">✎ Sửa ảnh</button><button id="close" class="close" type="button" aria-label="Đóng">×</button><div class="zoom"><button id="minus" type="button" aria-label="Thu nhỏ">−</button><span id="zoomText">100%</span><button id="plus" type="button" aria-label="Phóng to">＋</button><button id="reset" type="button">Đặt lại</button></div><div id="viewer" class="viewer"></div><div id="viewerName" class="viewer-name"></div></div>
 
 <div id="imageEditor" class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
@@ -653,14 +997,33 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   </div>
 </div>
 
+<div id="albumPicker" class="album-picker-modal" role="dialog" aria-modal="true" aria-labelledby="albumPickerTitle" aria-describedby="albumPickerHelp">
+  <section class="album-dialog">
+    <header class="album-dialog-header">
+      <div><h2 id="albumPickerTitle">Quản lý album</h2><p id="albumPickerHelp">Chọn album lưu các tệp này. Một tệp có thể thuộc nhiều album.</p></div>
+    </header>
+    <div id="albumPickerStatus" class="album-picker-status" role="status" aria-live="polite"></div>
+    <div id="albumPickerList" class="album-picker-list"></div>
+    <footer class="album-dialog-actions">
+      <button id="albumPickerCreate" class="bulk-action" type="button">＋ Tạo album</button>
+      <div><button id="albumPickerCancel" class="btn ghost" type="button">Hủy</button><button id="albumPickerSave" class="btn primary" type="button">Lưu</button></div>
+    </footer>
+  </section>
+</div>
+
 <script>
 (function(){
   'use strict';
+  if(typeof firebase==="undefined"||typeof firebase.auth!=="function"||typeof firebase.database!=="function"){
+    const loader=document.getElementById("appLoading");
+    if(loader){loader.setAttribute("role","alert");loader.textContent="Không thể tải Firebase. Hãy kiểm tra kết nối mạng rồi tải lại trang.";}
+    return;
+  }
   const config={apiKey:'AIzaSyCmLLI3wHywsLB33QmJDSgUzQcfS3GJgso',authDomain:'haha-ba0bc.firebaseapp.com',projectId:'haha-ba0bc',messagingSenderId:'748739861694',appId:'1:748739861694:web:492d2a164fec150840d2ef',databaseURL:'https://haha-ba0bc-default-rtdb.asia-southeast1.firebasedatabase.app'};
   if(!firebase.apps.length)firebase.initializeApp(config);
-  const db=firebase.database(),auth=firebase.auth(),MAX_BYTES=10*1024*1024;
-  let user=null,mediaRef=null,items=[],shown=[],viewerIndex=-1,currentAudio=new Audio(),uploadBusy=false,uploadSession=null,activeCancel=null,reader=null,extractor=null,reorderMode=false,touchReorder=null,dragKey=null,reorderFrame=0,pendingReorder=null,lastFocusedElement=null;
-  let editorItem=null,editorImage=null,editorRotation=0,editorFlipX=false,editorFlipY=false,editorBrightness=100,editorContrast=100,editorFilter='original',editorAspect='free',editorCrop=null,editorDisplayScale=1,editorDrag=null,editorSaving=false,editorReturnToViewer=false,editorReturnKey=null;
+  const db=firebase.database(),auth=firebase.auth(),MAX_BYTES=7*1000*1000,MAX_DATA_URL_CHARS=10*1000*1000;
+  let user=null,mediaRef=null,items=[],shown=[],albums=[],viewerIndex=-1,currentAudio=new Audio(),uploadBusy=false,uploadSession=null,activeCancel=null,reader=null,extractor=null,reorderMode=false,libraryView='all',activeAlbumId=null,albumPickerItems=[],albumPickerTouched=new Set(),albumPickerReturnFocus=null,selectionMode=false,selectedKeys=new Set(),touchReorder=null,dragKey=null,reorderFrame=0,pendingReorder=null,lastFocusedElement=null;
+  let editorItem=null,editorImage=null,editorRotation=0,editorFlipX=false,editorFlipY=false,editorBrightness=100,editorContrast=100,editorFilter='original',editorAspect='free',editorCrop=null,editorDisplayScale=1,editorDrag=null,editorSaving=false,editorReturnToViewer=false,editorReturnKey=null,editorLastFocusedElement=null;
   let scale=1,offsetX=0,offsetY=0,gesturePointers=new Map(),pinchDistance=0,pinchScale=1,pinchStartX=0,pinchStartY=0,pinchStartOffsetX=0,pinchStartOffsetY=0,startX=0,startY=0,startTime=0,lastTap=0,moved=false,gestureMode='',rafId=0,switchTimer=0;
   const $=id=>document.getElementById(id),typeOf=item=>String(item&&item.type||'').split('/')[0];
   function setStatus(text,error=false,success=false){const el=$("status");el.textContent=text;el.className='status'+(error?' error':success?' success':'')}
@@ -668,12 +1031,83 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   function formatDate(value){const time=Number(value);if(!time)return 'Chưa rõ thời gian';try{return new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'}).format(new Date(time))}catch(_){return 'Chưa rõ thời gian'}}
   function positionOf(item){const value=Number(item&&item.position);return Number.isFinite(value)?value:null}
   function sortByPosition(list){list.sort((a,b)=>{const ap=positionOf(a),bp=positionOf(b);if(ap!==null&&bp!==null){if(ap!==bp)return ap-bp}else if(ap===null&&bp!==null)return -1;else if(ap!==null&&bp===null)return 1;return Number(b.createdAt||0)-Number(a.createdAt||0)})}
-  function canReorder(){return !$('search').value.trim()&&$('filter').value==='all'}
+  function canReorder(){return libraryView==='all'&&!$('search').value.trim()&&$('filter').value==='all'}
   function readableError(error){const map={'PERMISSION_DENIED':'Bạn không có quyền truy cập thư viện này.','NETWORK_ERROR':'Lỗi mạng. Hãy kiểm tra kết nối và thử lại.','auth/network-request-failed':'Lỗi kết nối mạng.','database/permission-denied':'Firebase từ chối quyền truy cập.'};return map[error&&error.code]||map[error&&error.message]||error&&error.message||'Lỗi không xác định.'}
   
-  auth.onAuthStateChanged(nextUser=>{if(mediaRef){mediaRef.off();mediaRef=null}currentAudio.pause();currentAudio.removeAttribute("src");currentAudio.load();if(!nextUser){location.replace("index.html");return}user=nextUser;const accountEmail=$("accountEmail");if(accountEmail)accountEmail.textContent=nextUser.email||"Tài khoản cá nhân";mediaRef=db.ref(`media/${user.uid}`);mediaRef.on('value',snapshot=>{items=[];snapshot.forEach(child=>{const data=child.val();if(data&&data.url&&data.type)items.push({key:child.key,...data})});render();renderMusic();const loader=$("appLoading");if(loader)loader.remove()},error=>{const loader=$("appLoading");if(loader)loader.remove();setStatus(`Không thể tải thư viện: ${readableError(error)}`,true)})});
+  auth.onAuthStateChanged(nextUser=>{
+    const previousUid=user&&user.uid;
+    const nextUid=nextUser&&nextUser.uid;
+    if(mediaRef){mediaRef.off();mediaRef=null}
+    if(previousUid!==nextUid){
+      libraryView='all';
+      activeAlbumId=null;
+      albums=[];
+      selectedKeys.clear();
+      selectionMode=false;
+      closeAlbumPicker(false);
+      renderAlbumNav();
+      syncLibraryHeading();
+      if(uploadSession){
+        uploadSession.cancelled=true;
+        if(typeof activeCancel==='function')activeCancel();
+        else if(reader)reader.abort();
+        else if(extractor)extractor();
+      }
+      const editorModal=$('imageEditor');
+      if(editorModal&&editorModal.classList.contains('open'))closeEditor(false);
+      if($("modal").classList.contains('open'))closeViewer();
+      reorderMode=false;
+      $("reorderBtn").classList.remove('active');
+      $("reorderBtn").setAttribute('aria-pressed','false');
+      $("reorderBtn").textContent='Sắp xếp';
+      $("gallery").classList.remove('reorder-mode');
+      $("search").disabled=false;
+      $("filter").disabled=false;
+      $("sort").disabled=false;
+      items=[];
+      shown=[];
+      render();
+      renderMusic();
+    }
+    currentAudio.pause();
+    currentAudio.removeAttribute("src");
+    currentAudio.load();
+    if(!nextUser){user=null;location.replace("index.html");return}
+    user=nextUser;
+    const ownerUid=nextUser.uid;
+    const accountEmail=$("accountEmail");
+    if(accountEmail)accountEmail.textContent=nextUser.email||"Tài khoản cá nhân";
+    mediaRef=db.ref(`media/${ownerUid}`);
+    mediaRef.on('value',snapshot=>{
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      const rawAlbums=snapshot.child('_albums').val();
+      albums=rawAlbums&&typeof rawAlbums==='object'&&!Array.isArray(rawAlbums)
+        ?Object.entries(rawAlbums).filter(([,value])=>value&&typeof value==='object'&&!Array.isArray(value)&&cleanAlbumName(value.name)).map(([key,value])=>({key,name:cleanAlbumName(value.name),createdAt:Number(value.createdAt)||0,updatedAt:Number(value.updatedAt)||0,coverKey:typeof value.coverKey==='string'?value.coverKey:'',items:value.items&&typeof value.items==='object'&&!Array.isArray(value.items)?value.items:{}}))
+        :[];
+      if(libraryView==='album'&&!albums.some(album=>album.key===activeAlbumId)){libraryView='all';activeAlbumId=null;syncLibraryHeading()}
+      renderAlbumNav();
+      items=[];
+      snapshot.forEach(child=>{
+        const data=child.val();
+        if(data&&data.url&&data.type)items.push({key:child.key,...data});
+      });
+      render();
+      renderMusic();
+      const loader=$("appLoading");
+      if(loader)loader.remove();
+    },error=>{
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      const loader=$("appLoading");
+      if(loader)loader.remove();
+      setStatus(`Không thể tải thư viện: ${readableError(error)}`,true);
+    });
+  },error=>{
+    const loader=$("appLoading");
+    if(loader)loader.remove();
+    setStatus(`Không thể xác thực phiên đăng nhập: ${readableError(error)}`,true);
+  });
   db.ref(".info/connected").on("value",snapshot=>{const state=snapshot.val(),connected=state===true,indicator=$("connectionStatus"),label=$("connectionLabel");if(indicator)indicator.classList.toggle("offline",state===false);if(label)label.textContent=connected?"Đã kết nối":state===false?"Mất kết nối":"Đang kết nối"});
-  $("logout").onclick=()=>{if(uploadBusy)return setStatus('Hãy chờ hoặc hủy tải lên trước khi đăng xuất.',true);auth.signOut()};
+  $("logout").onclick=()=>{if(uploadBusy)return setStatus('Hãy chờ hoặc hủy tải lên trước khi đăng xuất.',true);auth.signOut().catch(error=>setStatus(`Không thể đăng xuất: ${readableError(error)}`,true))};
   
   const fileInput=$("fileInput"),dropZone=$("dropZone");
   fileInput.onchange=()=>showSelectedFiles();
@@ -683,34 +1117,683 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   dropZone.addEventListener('drop',event=>{const files=Array.from(event.dataTransfer.files||[]);if(!files.length)return;try{const transfer=new DataTransfer();files.forEach(file=>transfer.items.add(file));fileInput.files=transfer.files;showSelectedFiles()}catch(_){setStatus('Trình duyệt không hỗ trợ kéo-thả nhiều tệp. Hãy bấm để chọn tệp.',true)}});
   $("uploadMedia").onclick=()=>upload('media');$("uploadAudio").onclick=()=>upload('audio');$("cancelUpload").onclick=cancelUpload;
   
-  async function upload(mode){if(uploadBusy)return;const files=Array.from(fileInput.files||[]);if(!files.length)return setStatus('Vui lòng chọn tệp trước.',true);const audioMode=mode==='audio',pattern=audioMode?/^(audio|video)\//:/^(image|video)\//;const invalid=files.find(file=>!pattern.test(file.type));if(invalid)return setStatus(audioMode?'Nút Tải âm thanh chỉ nhận file âm thanh hoặc video.':'Nút Tải ảnh/video chỉ nhận hình ảnh hoặc video.',true);const tooLarge=files.find(file=>file.size>MAX_BYTES);if(tooLarge)return setStatus(`Tệp “${tooLarge.name}” vượt quá giới hạn ${formatSize(MAX_BYTES)}.`,true);if(!user)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);const session={cancelled:false};let savedCount=0;uploadSession=session;setUploadBusy(true);try{for(let i=0;i<files.length;i++){if(session.cancelled)throw cancelledError();let output=files[i];setProgress(0);setStatus(`${audioMode?'Đang chuẩn bị âm thanh':'Đang chuẩn bị media'} (${i+1}/${files.length})…`);if(audioMode&&output.type.startsWith('video/')){output=await extractAudio(output);if(session.cancelled)throw cancelledError();if(output.size>MAX_BYTES)throw new Error(`Âm thanh sau khi tách vượt quá ${formatSize(MAX_BYTES)}.`)}const dataUrl=await readAsDataUrl(output,i,files.length);if(session.cancelled)throw cancelledError();setStatus(`Đang lưu ${i+1}/${files.length} vào thư viện…`);const writeRef=db.ref(`media/${user.uid}`).push();await writeRef.set({url:dataUrl,type:output.type,name:output.name,size:output.size,mode:audioMode?'audio':'media',createdAt:firebase.database.ServerValue.TIMESTAMP});if(session.cancelled){try{await writeRef.remove()}catch(_){}throw cancelledError()}savedCount++}fileInput.value='';$("fileName").textContent='Chọn ảnh, video hoặc âm thanh';setProgress(100);setStatus(audioMode?'Đã lưu âm thanh trong Nhạc.':'Đã lưu media trong thư viện.',false,true)}catch(error){if(error&&error.code==='CANCELLED')setStatus(savedCount?`Đã hủy. ${savedCount} tệp đã lưu trước đó vẫn được giữ trong thư viện.`:'Đã hủy tải lên.',!savedCount,!!savedCount);else{console.error(error);const partial=savedCount?` Đã lưu thành công ${savedCount} tệp trước khi xảy ra lỗi.`:'';setStatus(`Không thể tải lên: ${readableError(error)}${partial}`,true)}}finally{if(uploadSession===session)uploadSession=null;setUploadBusy(false)}}
+  async function upload(mode){
+    if(uploadBusy)return;
+    const files=Array.from(fileInput.files||[]);
+    if(!files.length)return setStatus('Vui lòng chọn tệp trước.',true);
+    const audioMode=mode==='audio';
+    const pattern=new RegExp(audioMode?"^(audio|video)/":"^(image|video)/");
+    const invalid=files.find(file=>!pattern.test(file.type));
+    if(invalid)return setStatus(audioMode?'Nút Tải âm thanh chỉ nhận file âm thanh hoặc video.':'Nút Tải ảnh/video chỉ nhận hình ảnh hoặc video.',true);
+    const tooLarge=files.find(file=>file.size>MAX_BYTES);
+    if(tooLarge)return setStatus(`Tệp “${tooLarge.name}” vượt quá giới hạn ${formatSize(MAX_BYTES)}.`,true);
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const isCurrentOwner=()=>!!auth.currentUser&&auth.currentUser.uid===ownerUid;
+    const session={cancelled:false,rollbackFailed:false};
+    let savedCount=0;
+    uploadSession=session;
+    setUploadBusy(true);
+    try{
+      for(let i=0;i<files.length;i++){
+        if(session.cancelled||!isCurrentOwner())throw cancelledError();
+        let output=files[i];
+        setProgress(0);
+        setStatus(`${audioMode?'Đang chuẩn bị âm thanh':'Đang chuẩn bị media'} (${i+1}/${files.length})…`);
+        if(audioMode&&output.type.startsWith('video/')){
+          output=await extractAudio(output);
+          if(session.cancelled||!isCurrentOwner())throw cancelledError();
+          if(output.size>MAX_BYTES)throw new Error(`Âm thanh sau khi tách vượt quá ${formatSize(MAX_BYTES)}.`);
+        }
+        const dataUrl=await readAsDataUrl(output,i,files.length);
+        if(dataUrl.length>MAX_DATA_URL_CHARS)throw new Error('Tệp sau khi mã hóa vượt giới hạn lưu trữ của Realtime Database.');
+        if(session.cancelled||!isCurrentOwner())throw cancelledError();
+        setStatus(`Đang lưu ${i+1}/${files.length} vào thư viện…`);
+        const writeRef=db.ref(`media/${ownerUid}`).push();
+        await writeRef.set({url:dataUrl,type:output.type,name:output.name,size:output.size,mode:audioMode?'audio':'media',createdAt:firebase.database.ServerValue.TIMESTAMP});
+        if(session.cancelled||!isCurrentOwner()){
+          try{
+            await writeRef.remove();
+          }catch(_){
+            session.rollbackFailed=true;
+            savedCount++;
+          }
+          throw cancelledError();
+        }
+        savedCount++;
+      }
+      fileInput.value='';
+      $("fileName").textContent='Chọn ảnh, video hoặc âm thanh';
+      setProgress(100);
+      setStatus(audioMode?'Đã lưu âm thanh trong Nhạc.':'Đã lưu media trong thư viện.',false,true);
+    }catch(error){
+      if(error&&error.code==='CANCELLED'){
+        const message=session.rollbackFailed
+          ?`Đã hủy. ${savedCount} tệp đã được ghi và có thể vẫn nằm trong thư viện vì không thể hoàn tác khi mất kết nối. Hãy kiểm tra thư viện trước khi tải lại.`
+          :savedCount
+            ?`Đã hủy. ${savedCount} tệp đã lưu trước đó vẫn được giữ trong thư viện.`
+            :'Đã hủy tải lên.';
+        setStatus(message,session.rollbackFailed,!!savedCount&&!session.rollbackFailed);
+      }else{
+        console.error(error);
+        const partial=savedCount?` Đã lưu thành công ${savedCount} tệp trước khi xảy ra lỗi.`:'';
+        setStatus(`Không thể tải lên: ${readableError(error)}${partial}`,true);
+      }
+    }finally{
+      if(uploadSession===session)uploadSession=null;
+      setUploadBusy(false);
+    }
+  }
   function cancelledError(){const error=new Error('Đã hủy');error.code='CANCELLED';return error}
   function setProgress(percent){$("progressBar").style.width=`${Math.max(0,Math.min(100,percent))}%`}
   function setUploadBusy(busy){uploadBusy=busy;$("uploadMedia").disabled=busy;$("uploadAudio").disabled=busy;fileInput.disabled=busy;$("dropZone").setAttribute('aria-disabled',String(busy));$("uploadMedia").setAttribute('aria-busy',String(busy));$("uploadAudio").setAttribute('aria-busy',String(busy));$("cancelUpload").classList.toggle('visible',busy);$("progressWrap").classList.toggle('visible',busy);if(!busy){activeCancel=null;reader=null;extractor=null;setTimeout(()=>{if(!uploadBusy)setProgress(0)},300)}}
   function cancelUpload(){if(!uploadBusy)return;if(uploadSession)uploadSession.cancelled=true;setStatus('Đang hủy thao tác…');if(typeof activeCancel==='function')activeCancel();else if(reader)reader.abort();else if(extractor)extractor();}
   function readAsDataUrl(file,fileIndex,totalFiles){return new Promise((resolve,reject)=>{const localReader=new FileReader();reader=localReader;let settled=false;const finish=(callback,value)=>{if(settled)return;settled=true;if(reader===localReader)reader=null;activeCancel=null;callback(value)};activeCancel=()=>{try{localReader.abort()}catch(_){}finish(reject,cancelledError())};localReader.onprogress=event=>{if(event.lengthComputable){const percent=event.loaded/event.total*100;setProgress(percent);setStatus(`Đang đọc tệp ${fileIndex+1}/${totalFiles}: ${Math.round(percent)}%`)}};localReader.onload=()=>finish(resolve,localReader.result);localReader.onerror=()=>finish(reject,new Error('Không đọc được tệp'));localReader.onabort=()=>finish(reject,cancelledError());localReader.readAsDataURL(file)})}
   
-  function extractAudio(videoFile){return new Promise((resolve,reject)=>{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!window.MediaRecorder||!AudioContextClass)return reject(new Error('Trình duyệt không hỗ trợ tách âm thanh.'));const video=document.createElement('video'),objectUrl=URL.createObjectURL(video),context=new AudioContextClass();let recorder=null,finished=false,cancelled=false;const clean=()=>{if(finished)return;finished=true;URL.revokeObjectURL(objectUrl);video.pause();video.removeAttribute('src');video.load();context.close().catch(()=>{})};const fail=error=>{clean();reject(error)};const cancel=()=>{cancelled=true;video.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();else fail(cancelledError())};extractor=cancel;activeCancel=cancel;video.preload='auto';video.playsInline=true;video.src=objectUrl;video.onloadedmetadata=async()=>{try{await context.resume();const source=context.createMediaElementSource(video),destination=context.createMediaStreamDestination();source.connect(destination);const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=candidates.find(candidate=>MediaRecorder.isTypeSupported(candidate))||'';recorder=mime?new MediaRecorder(destination.stream,{mimeType:mime}):new MediaRecorder(destination.stream);const chunks=[];recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};recorder.onerror=event=>fail(event.error||new Error('Không thể ghi âm thanh từ video.'));recorder.onstop=()=>{const outputType=recorder.mimeType||mime||'audio/webm';if(cancelled)return fail(cancelledError());const blob=new Blob(chunks,{type:outputType});clean();const suffix=outputType.includes('mp4')?'.m4a':'.webm';resolve(new File([blob],videoFile.name.replace(/\.[^.]+$/i,suffix),{type:outputType}))};video.ontimeupdate=()=>{if(video.duration&&Number.isFinite(video.duration))setStatus(`Đang tách âm thanh: ${Math.round(video.currentTime/video.duration*100)}%`)};video.onended=()=>{if(recorder.state!=='inactive')recorder.stop()};recorder.start(250);await video.play()}catch(error){fail(error)}};video.onerror=()=>fail(new Error('Không thể đọc file video.'))})}
+  function extractAudio(videoFile){return new Promise((resolve,reject)=>{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!window.MediaRecorder||!AudioContextClass)return reject(new Error('Trình duyệt không hỗ trợ tách âm thanh.'));const video=document.createElement('video'),objectUrl=URL.createObjectURL(video),context=new AudioContextClass();let recorder=null,finished=false,cancelled=false;const clean=()=>{if(finished)return;finished=true;URL.revokeObjectURL(objectUrl);video.pause();video.removeAttribute('src');video.load();context.close().catch(()=>{})};const fail=error=>{clean();reject(error)};const cancel=()=>{cancelled=true;video.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();else fail(cancelledError())};extractor=cancel;activeCancel=cancel;video.preload='auto';video.playsInline=true;video.src=objectUrl;video.onloadedmetadata=async()=>{if(cancelled||finished)return;try{await context.resume();if(cancelled||finished)return;const source=context.createMediaElementSource(video),destination=context.createMediaStreamDestination();source.connect(destination);const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=candidates.find(candidate=>MediaRecorder.isTypeSupported(candidate))||'';recorder=mime?new MediaRecorder(destination.stream,{mimeType:mime}):new MediaRecorder(destination.stream);const chunks=[];recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};recorder.onerror=event=>fail(event.error||new Error('Không thể ghi âm thanh từ video.'));recorder.onstop=()=>{const outputType=recorder.mimeType||mime||'audio/webm';if(cancelled)return fail(cancelledError());const blob=new Blob(chunks,{type:outputType});clean();const suffix=outputType.includes('mp4')?'.m4a':'.webm';resolve(new File([blob],videoFile.name.replace(/\.[^.]+$/i,suffix),{type:outputType}))};video.ontimeupdate=()=>{if(video.duration&&Number.isFinite(video.duration))setStatus(`Đang tách âm thanh: ${Math.round(video.currentTime/video.duration*100)}%`)};video.onended=()=>{if(recorder.state!=='inactive')recorder.stop()};recorder.start(250);await video.play()}catch(error){fail(error)}};video.onerror=()=>fail(new Error('Không thể đọc file video.'))})}
   
   $("search").oninput=()=>{if(reorderMode)toggleReorder(false);render()};$("filter").onchange=()=>{if(reorderMode)toggleReorder(false);render()};$("sort").onchange=()=>{if(reorderMode)toggleReorder(false);render()};$("reorderBtn").onclick=()=>toggleReorder();
-  function render(){const previousKey=shown[viewerIndex]?.key,query=$("search").value.trim().toLowerCase(),filter=$("filter").value,sortValue=$("sort").value;shown=items.filter(item=>{const kind=typeOf(item);return (kind==='image'||kind==='video')&&(filter==='all'||kind===filter)&&(!query||String(item.name||'').toLowerCase().includes(query))});if(sortValue==='custom')sortByPosition(shown);else if(sortValue==='name')shown.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));else if(sortValue==='old')shown.sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0));else shown.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));if($("modal").classList.contains('open')){const nextViewerIndex=previousKey?shown.findIndex(item=>item.key===previousKey):-1;if(nextViewerIndex<0)closeViewer();else{viewerIndex=nextViewerIndex;updateViewerCounter()}}const imageTotal=items.filter(item=>typeOf(item)==='image'),videoTotal=items.filter(item=>typeOf(item)==='video'),audioTotal=items.filter(item=>typeOf(item)==='audio');$("count").textContent=shown.length;$("imageCount").textContent=imageTotal.length;$("videoCount").textContent=videoTotal.length;$("audioCount").textContent=audioTotal.length;$("storageUsed").textContent=formatSize(items.reduce((total,item)=>total+(Number(item.size)||0),0));$("details").textContent=`${imageTotal.length} ảnh · ${videoTotal.length} video · ${audioTotal.length} âm thanh`;const gallery=$("gallery");gallery.replaceChildren();if(!shown.length){const empty=document.createElement('div');empty.className='empty';const title=document.createElement('b');title.textContent='Chưa có ảnh hoặc video';const text=document.createElement('span');text.textContent='Âm thanh được lưu riêng trong nút Nhạc.';empty.append(title,text);gallery.appendChild(empty);return}shown.forEach((item,index)=>{const card=document.createElement('article');card.className='card';card.dataset.key=item.key;card.draggable=reorderMode;card.classList.toggle('reorderable',reorderMode);card.tabIndex=0;card.setAttribute('aria-label',`Mở ${item.name||'tệp'}`);const kind=typeOf(item),media=document.createElement(kind==='image'?'img':'video');media.src=item.url;if(kind==='image'){media.alt=item.name||'Ảnh';media.loading='lazy';media.decoding='async';media.addEventListener('error',()=>{media.alt=`Không thể tải ${item.name||'ảnh'}`})}else{media.muted=true;media.preload='metadata';media.setAttribute('aria-label',item.name||'Video');media.addEventListener('error',()=>setStatus(`Không thể phát video “${item.name||'tệp này'}”.`,true))}const info=document.createElement('div');info.className='card-info';const name=document.createElement('b');name.className='card-name';const nameText=document.createElement('span');nameText.textContent=item.name||'Tệp';name.appendChild(nameText);const meta=document.createElement('span');meta.textContent=`${kind==='image'?'HÌNH ẢNH':'VIDEO'} · ${formatSize(item.size)} · ${formatDate(item.createdAt)}`;info.append(name,document.createElement('br'),meta);const actions=document.createElement('div');actions.className='card-actions';if(kind==='image'){const edit=document.createElement('button');edit.className='card-action edit';edit.type='button';edit.textContent='✎ Sửa';edit.title='Chỉnh sửa ảnh';edit.setAttribute('aria-label',`Chỉnh sửa ${item.name||'ảnh'}`);edit.onclick=e=>{e.stopPropagation();openEditor(item,false)};actions.appendChild(edit)}const download=document.createElement('button');download.className='card-action download';download.type='button';download.textContent='Tải';download.title='Tải tệp xuống thiết bị';download.setAttribute('aria-label',`Tải ${item.name||'tệp'} xuống`);download.onclick=e=>{e.stopPropagation();downloadItem(item)};const rename=document.createElement('button');rename.className='card-action';rename.type='button';rename.textContent='Tên';rename.title='Đổi tên';rename.onclick=e=>{e.stopPropagation();renameItem(item)};const remove=document.createElement('button');remove.className='card-action delete';remove.type='button';remove.textContent='Xóa';remove.title='Xóa tệp';remove.onclick=e=>{e.stopPropagation();removeItem(item)};actions.append(download,rename,remove);card.append(media,info,actions);const open=()=>openAt(index);card.onclick=()=>{if(!reorderMode)open()};card.onkeydown=event=>{if(!reorderMode&&(event.key==='Enter'||event.key===' ')){event.preventDefault();open()}};if(reorderMode)bindReorderCard(card,item);gallery.appendChild(card);requestAnimationFrame(()=>{const trackWidth=nameText.getBoundingClientRect().width,boxWidth=name.getBoundingClientRect().width;if(trackWidth>boxWidth+4){name.classList.add('is-long');name.style.setProperty('--marquee-distance',`${Math.min(-8,boxWidth-trackWidth)}px`)}})})}
+  function render(){
+    const previousKey=shown[viewerIndex]?.key;
+    const query=$('search').value.trim().toLowerCase();
+    const filter=$('filter').value;
+    const sortValue=$('sort').value;
+    const activeItems=items.filter(item=>!item.deletedAt&&!item.archivedAt);
+    const favoriteItems=activeItems.filter(item=>!!item.favorite);
+    const archivedItems=items.filter(item=>!item.deletedAt&&!!item.archivedAt);
+    const trashItems=items.filter(item=>!!item.deletedAt);
+    if(libraryView==='album'&&!albums.some(album=>album.key===activeAlbumId)){
+      libraryView='all';
+      activeAlbumId=null;
+      syncLibraryHeading();
+    }
+    renderAlbumNav();
+    const activeAlbum=libraryView==='album'?albums.find(album=>album.key===activeAlbumId):null;
+    const albumItems=activeAlbum?activeItems.filter(item=>activeAlbum.items&&activeAlbum.items[item.key]===true):[];
+    const counts={all:activeItems.length,favorites:favoriteItems.length,archive:archivedItems.length,trash:trashItems.length};
+    document.querySelectorAll('[data-view-count]').forEach(element=>{
+      element.textContent=counts[element.dataset.viewCount]||0;
+    });
+    document.querySelectorAll('[data-library-view]').forEach(button=>{
+      const active=button.dataset.libraryView===libraryView;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+    });
+    let viewItems=activeItems;
+    if(libraryView==='favorites')viewItems=favoriteItems;
+    if(libraryView==='archive')viewItems=archivedItems;
+    if(libraryView==='trash')viewItems=trashItems;
+    if(libraryView==='album')viewItems=albumItems;
+    shown=viewItems.filter(item=>{
+      const kind=typeOf(item);
+      return (kind==='image'||kind==='video'||kind==='audio')&&(filter==='all'||kind===filter)&&(!query||String(item.name||'').toLowerCase().includes(query));
+    });
+    if(sortValue==='custom'&&libraryView==='all')sortByPosition(shown);
+    else if(sortValue==='name')shown.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));
+    else if(sortValue==='old')shown.sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0));
+    else shown.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+    const visibleKeys=new Set(shown.map(item=>item.key));
+    selectedKeys=new Set([...selectedKeys].filter(key=>visibleKeys.has(key)));
+    renderSelectionToolbar();
+    if($('modal').classList.contains('open')){
+      const nextViewerIndex=previousKey?shown.findIndex(item=>item.key===previousKey):-1;
+      if(nextViewerIndex<0)closeViewer();
+      else{viewerIndex=nextViewerIndex;updateViewerCounter()}
+    }
+    const imageTotal=activeItems.filter(item=>typeOf(item)==='image');
+    const videoTotal=activeItems.filter(item=>typeOf(item)==='video');
+    const audioTotal=activeItems.filter(item=>typeOf(item)==='audio');
+    $('count').textContent=shown.length;
+    $('libraryTotal').textContent=shown.length+' mục';
+    $('imageCount').textContent=imageTotal.length;
+    $('videoCount').textContent=videoTotal.length;
+    $('audioCount').textContent=audioTotal.length;
+    $('storageUsed').textContent=formatSize(items.reduce((total,item)=>total+(Number(item.size)||0),0));
+    $('details').textContent=imageTotal.length+' ảnh · '+videoTotal.length+' video · '+audioTotal.length+' âm thanh';
+    const gallery=$('gallery');
+    gallery.replaceChildren();
+    if(!shown.length){
+      const empty=document.createElement('div');
+      empty.className='empty';
+      const title=document.createElement('b');
+      const text=document.createElement('span');
+      const emptyCopy={
+        all:['Chưa có nội dung','Tải ảnh, video hoặc âm thanh để bắt đầu xây dựng thư viện.'],
+        favorites:['Chưa có mục yêu thích','Đánh dấu biểu tượng trái tim trên nội dung bạn muốn lưu nhanh.'],
+        archive:['Kho lưu trữ đang trống','Nội dung được lưu trữ sẽ xuất hiện tại đây.'],
+        trash:['Thùng rác đang trống','Tệp bạn chuyển vào thùng rác có thể được khôi phục tại đây.'],
+        album:['Album đang trống','Mở menu Album trên một tệp để thêm nội dung vào bộ sưu tập này.']
+      };
+      const copy=libraryView==='album'&&activeAlbum?['Album “'+activeAlbum.name+'” chưa có nội dung',emptyCopy.album[1]]:(emptyCopy[libraryView]||emptyCopy.all);
+      title.textContent=copy[0];
+      text.textContent=copy[1];
+      empty.append(title,text);
+      gallery.appendChild(empty);
+      return;
+    }
+    shown.forEach((item,index)=>{
+      const card=document.createElement('article');
+      card.className='card';
+      card.dataset.key=item.key;
+      card.classList.toggle('selected',selectedKeys.has(item.key));
+      card.draggable=reorderMode&&libraryView==='all';
+      card.classList.toggle('reorderable',reorderMode&&libraryView==='all');
+      card.tabIndex=0;
+      card.setAttribute('aria-label',(selectionMode?'Chọn ':'Mở ')+(item.name||'tệp'));
+      const selectBox=document.createElement('input');
+      selectBox.className='card-select';
+      selectBox.type='checkbox';
+      selectBox.checked=selectedKeys.has(item.key);
+      selectBox.hidden=!selectionMode;
+      selectBox.setAttribute('aria-label','Chọn '+(item.name||'tệp'));
+      selectBox.addEventListener('click',event=>event.stopPropagation());
+      selectBox.addEventListener('change',event=>{event.stopPropagation();toggleSelectedItem(item.key)});
+      card.appendChild(selectBox);
+      const kind=typeOf(item);
+      let media;
+      if(kind==='image'){
+        media=document.createElement('img');
+        media.src=item.url;
+        media.alt=item.name||'Ảnh';
+        media.loading='lazy';
+        media.decoding='async';
+        media.addEventListener('error',()=>{media.alt='Không thể tải '+(item.name||'ảnh')});
+      }else if(kind==='video'){
+        media=document.createElement('video');
+        media.src=item.url;
+        media.muted=true;
+        media.preload='metadata';
+        media.setAttribute('aria-label',item.name||'Video');
+        media.addEventListener('error',()=>setStatus('Không thể đọc video '+(item.name||'tệp này')+'.',true));
+      }else{
+        media=document.createElement('div');
+        media.className='card-audio-visual';
+        const icon=document.createElement('span');
+        icon.textContent='♫';
+        icon.setAttribute('aria-hidden','true');
+        media.appendChild(icon);
+      }
+      const info=document.createElement('div');
+      info.className='card-info';
+      const name=document.createElement('b');
+      name.className='card-name';
+      const nameText=document.createElement('span');
+      nameText.textContent=item.name||'Tệp';
+      name.appendChild(nameText);
+      const meta=document.createElement('span');
+      const kindLabel={image:'HÌNH ẢNH',video:'VIDEO',audio:'ÂM THANH'}[kind]||'TỆP';
+      meta.textContent=kindLabel+' · '+formatSize(item.size)+' · '+formatDate(item.createdAt);
+      info.append(name,document.createElement('br'),meta);
+      const actions=document.createElement('div');
+      actions.className='card-actions';
+      const addAction=(label,title,ariaLabel,className,handler)=>{
+        const button=document.createElement('button');
+        button.className='card-action icon '+(className||'');
+        button.type='button';
+        button.textContent=label;
+        button.title=title;
+        button.setAttribute('aria-label',ariaLabel);
+        button.onclick=event=>{event.stopPropagation();handler()};
+        actions.appendChild(button);
+      };
+      if(libraryView==='trash'){
+        addAction('↶','Khôi phục','Khôi phục '+(item.name||'tệp'),'restore',()=>restoreItem(item));
+        addAction('⌫','Xóa vĩnh viễn','Xóa vĩnh viễn '+(item.name||'tệp'),'delete',()=>deletePermanently(item));
+      }else{
+        if(libraryView==='album')addAction('−','Bỏ khỏi album','Bỏ '+(item.name||'tệp')+' khỏi album', 'archive',()=>removeItemFromAlbum(item,activeAlbumId));
+        else addAction('▤','Quản lý album','Quản lý album của '+(item.name||'tệp'),'album',()=>openAlbumPicker([item]));
+        addAction(item.favorite?'♥':'♡',item.favorite?'Bỏ yêu thích':'Thêm vào yêu thích',(item.favorite?'Bỏ yêu thích ':'Thêm vào yêu thích ')+(item.name||'tệp'),'favorite'+(item.favorite?' active':''),()=>toggleFavorite(item));
+        addAction(libraryView==='archive'?'↶':'▣',libraryView==='archive'?'Bỏ lưu trữ':'Lưu trữ',(libraryView==='archive'?'Bỏ lưu trữ ':'Lưu trữ ')+(item.name||'tệp'),'archive',()=>toggleArchive(item));
+        if(kind==='image')addAction('✎','Chỉnh sửa ảnh','Chỉnh sửa '+(item.name||'ảnh'),'edit',()=>openEditor(item,false));
+        addAction('↓','Tải xuống','Tải '+(item.name||'tệp')+' xuống','download',()=>downloadItem(item));
+        addAction('T','Đổi tên','Đổi tên '+(item.name||'tệp'),'rename',()=>renameItem(item));
+        addAction('×','Chuyển vào thùng rác','Chuyển '+(item.name||'tệp')+' vào thùng rác','delete',()=>removeItem(item));
+      }
+      card.append(media,info,actions);
+      const open=()=>openAt(index);
+      card.onclick=()=>{if(selectionMode){toggleSelectedItem(item.key);return}if(!reorderMode)open()};
+      card.onkeydown=event=>{
+        if(selectionMode&&(event.key==='Enter'||event.key===' ')){
+          event.preventDefault();
+          toggleSelectedItem(item.key);
+        }else if(!reorderMode&&(event.key==='Enter'||event.key===' ')){
+          event.preventDefault();
+          open();
+        }
+      };
+      if(reorderMode&&libraryView==='all')bindReorderCard(card,item);
+      gallery.appendChild(card);
+      requestAnimationFrame(()=>{
+        const trackWidth=nameText.getBoundingClientRect().width;
+        const boxWidth=name.getBoundingClientRect().width;
+        if(trackWidth>boxWidth+4){
+          name.classList.add('is-long');
+          name.style.setProperty('--marquee-distance',Math.min(-8,boxWidth-trackWidth)+'px');
+        }
+      });
+    });
+  }
+  function syncLibraryHeading(){
+    const headings={all:['Thư viện của bạn','KHÔNG GIAN CỦA BẠN','Tất cả hình ảnh, video và âm thanh được sắp xếp tại một nơi.','Nội dung trong thư viện','Duyệt, tìm kiếm và quản lý tất cả nội dung của bạn.'],favorites:['Mục yêu thích','BỘ SƯU TẬP CÁ NHÂN','Những nội dung bạn đã đánh dấu để truy cập nhanh.','Nội dung yêu thích','Các mục được bạn đánh dấu yêu thích.'],archive:['Kho lưu trữ','KHÔNG GIAN ĐƯỢC LƯU','Nội dung đã ẩn khỏi thư viện chính vẫn được giữ an toàn.','Nội dung đã lưu trữ','Khôi phục nội dung để đưa chúng trở lại thư viện.'],trash:['Thùng rác','QUẢN LÝ ĐÃ XÓA','Kiểm tra và khôi phục nội dung trước khi xóa vĩnh viễn.','Nội dung trong thùng rác','Bạn có thể khôi phục hoặc xóa vĩnh viễn từng tệp.']};
+    const album=libraryView==='album'?albums.find(entry=>entry.key===activeAlbumId):null;
+    const copy=album?[album.name,'ALBUM CÁ NHÂN','Các tệp trong album được liên kết với thư viện, không tạo bản sao dữ liệu.','Nội dung trong album','Thêm hoặc bỏ nhiều nội dung khỏi album mà không nhân bản tệp.']:(headings[libraryView]||headings.all);
+    $('libraryHeading').textContent=copy[0];
+    $('pageEyebrow').textContent=copy[1];
+    $('workspaceSubtitle').textContent=copy[2];
+    $('gallerySectionTitle').textContent=copy[3];
+    $('libraryDescription').textContent=copy[4];
+  }
+  function setLibraryView(nextView,albumId=null){
+    const valid=['all','favorites','archive','trash'].includes(nextView)||(nextView==='album'&&albums.some(album=>album.key===albumId));
+    if(!valid)return;
+    if(reorderMode)toggleReorder(false);
+    selectionMode=false;
+    selectedKeys.clear();
+    libraryView=nextView;
+    activeAlbumId=nextView==='album'?albumId:null;
+    syncLibraryHeading();
+    render();
+  }
+  document.querySelectorAll('[data-library-view]').forEach(button=>{
+    button.addEventListener('click',()=>setLibraryView(button.dataset.libraryView));
+  });
   
+  function cleanAlbumName(value){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80)}
+  function renderAlbumNav(){
+    const root=$('albumNav');
+    if(!root)return;
+    root.replaceChildren();
+    if(!albums.length){const empty=document.createElement('div');empty.className='album-empty';empty.textContent='Chưa có album';root.appendChild(empty);return}
+    albums.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi')).forEach(album=>{
+      const row=document.createElement('div');row.className='album-nav-row';
+      const button=document.createElement('button');button.type='button';button.className='sidebar-link album-link'+(libraryView==='album'&&activeAlbumId===album.key?' active':'');button.setAttribute('aria-pressed',String(libraryView==='album'&&activeAlbumId===album.key));
+      const icon=document.createElement('span');icon.className='sidebar-link-icon';icon.setAttribute('aria-hidden','true');icon.textContent='▤';
+      const name=document.createElement('span');name.className='album-nav-name';name.textContent=album.name;
+      const count=document.createElement('span');count.className='sidebar-link-count';count.textContent=String(items.filter(item=>!item.deletedAt&&!item.archivedAt&&album.items&&album.items[item.key]===true).length);
+      button.append(icon,name,count);button.onclick=()=>setLibraryView('album',album.key);
+      const controls=document.createElement('span');controls.className='album-nav-actions';
+      const rename=document.createElement('button');rename.type='button';rename.className='album-nav-action';rename.textContent='✎';rename.title='Đổi tên album';rename.setAttribute('aria-label','Đổi tên album '+album.name);rename.onclick=event=>{event.stopPropagation();renameAlbum(album)};
+      const remove=document.createElement('button');remove.type='button';remove.className='album-nav-action delete';remove.textContent='×';remove.title='Xóa album';remove.setAttribute('aria-label','Xóa album '+album.name);remove.onclick=event=>{event.stopPropagation();deleteAlbum(album)};
+      controls.append(rename,remove);row.append(button,controls);root.appendChild(row);
+    });
+  }
+  async function createAlbum(){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid){setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);return null}
+    const value=prompt('Nhập tên album (tối đa 80 ký tự):','Album mới');
+    if(value===null)return null;
+    const name=cleanAlbumName(value);
+    if(!name){setStatus('Tên album không được để trống.',true);return null}
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid){setStatus('Tài khoản đã thay đổi. Hãy thử lại.',true);return null}
+    try{
+      const ref=db.ref('media/'+ownerUid+'/_albums').push();
+      await ref.set({name,createdAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,items:{}});
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return null;
+      const album={key:ref.key,name,createdAt:Date.now(),updatedAt:Date.now(),items:{}};
+      albums=[...albums.filter(entry=>entry.key!==album.key),album];
+      renderAlbumNav();render();setStatus('Đã tạo album “'+name+'”.',false,true);return album;
+    }catch(error){setStatus('Không thể tạo album: '+readableError(error),true);return null}
+  }
+  async function renameAlbum(album){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const value=prompt('Nhập tên mới cho album (tối đa 80 ký tự):',album.name);
+    if(value===null)return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy thử lại.',true);
+    const name=cleanAlbumName(value);
+    if(!name)return setStatus('Tên album không được để trống.',true);
+    try{
+      await db.ref('media/'+ownerUid+'/_albums/'+album.key).update({name,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      album.name=name;renderAlbumNav();syncLibraryHeading();render();setStatus('Đã đổi tên album.',false,true);
+    }catch(error){setStatus('Không thể đổi tên album: '+readableError(error),true)}
+  }
+  async function deleteAlbum(album){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    if(!confirm('Xóa album “'+album.name+'”? Các tệp gốc vẫn được giữ nguyên trong thư viện.'))return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy kiểm tra lại trước khi tiếp tục.',true);
+    try{
+      await db.ref('media/'+ownerUid+'/_albums/'+album.key).remove();
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      albums=albums.filter(entry=>entry.key!==album.key);
+      if(activeAlbumId===album.key){libraryView='all';activeAlbumId=null;syncLibraryHeading()}
+      renderAlbumNav();render();setStatus('Đã xóa album; các tệp vẫn còn trong thư viện.',false,true);
+    }catch(error){setStatus('Không thể xóa album: '+readableError(error),true)}
+  }
+  function openAlbumPicker(targetItems){
+    const validItems=(Array.isArray(targetItems)?targetItems:[targetItems]).filter(item=>item&&item.key&&items.some(entry=>entry.key===item.key));
+    if(!validItems.length)return setStatus('Không tìm thấy tệp để quản lý album.',true);
+    albumPickerItems=validItems;
+    albumPickerTouched=new Set();
+    albumPickerReturnFocus=document.activeElement;
+    $('albumPickerTitle').textContent=validItems.length===1?'Chọn album cho tệp':'Chọn album cho '+validItems.length+' tệp';
+    $('albumPickerStatus').textContent='';
+    const list=$('albumPickerList');list.replaceChildren();
+    if(!albums.length){const empty=document.createElement('div');empty.className='album-picker-empty';empty.textContent='Bạn chưa tạo album. Hãy tạo album để sắp xếp các tệp mà không tạo bản sao.';list.appendChild(empty)}
+    albums.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi')).forEach(album=>{
+      const label=document.createElement('label');label.className='album-picker-option';
+      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.albumId=album.key;
+      const memberships=validItems.map(item=>!!(album.items&&album.items[item.key]===true));
+      const all=memberships.every(Boolean),some=memberships.some(Boolean);
+      checkbox.checked=all;checkbox.indeterminate=some&&!all;
+      checkbox.addEventListener('change',()=>{checkbox.indeterminate=false;albumPickerTouched.add(album.key)});
+      const name=document.createElement('span');name.textContent=album.name;
+      label.append(checkbox,name);list.appendChild(label);
+    });
+    $('albumPickerSave').disabled=!albums.length;
+    $('albumPicker').classList.add('open');document.body.classList.add('modal-open');
+    const focusTarget=list.querySelector('input')||$('albumPickerCreate');focusTarget.focus();
+  }
+  function closeAlbumPicker(restoreFocus=true){
+    const modal=$('albumPicker');if(modal)modal.classList.remove('open');
+    const editorModal=$('imageEditor');
+    document.body.classList.toggle('modal-open',!!($('modal')&&$('modal').classList.contains('open'))||!!(editorModal&&editorModal.classList.contains('open')));
+    albumPickerItems=[];albumPickerTouched=new Set();
+    const target=albumPickerReturnFocus;albumPickerReturnFocus=null;
+    if(restoreFocus&&target&&target.isConnected&&typeof target.focus==='function')target.focus();
+  }
+  async function saveAlbumMembership(){
+    const targets=albumPickerItems.slice(),ownerUid=user&&user.uid;
+    if(!targets.length||!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid){$('albumPickerStatus').textContent='Phiên đăng nhập đã hết. Vui lòng mở lại thư viện.';return}
+    const updates={},changes=[];
+    albumPickerTouched.forEach(albumId=>{
+      const album=albums.find(entry=>entry.key===albumId);if(!album)return;
+      const checkbox=[...$('albumPickerList').querySelectorAll('input[data-album-id]')].find(input=>input.dataset.albumId===albumId);
+      if(!checkbox)return;
+      targets.forEach(item=>{updates['_albums/'+albumId+'/items/'+item.key]=checkbox.checked?true:null});
+      updates['_albums/'+albumId+'/updatedAt']=firebase.database.ServerValue.TIMESTAMP;
+      changes.push({album,checked:checkbox.checked});
+    });
+    if(!Object.keys(updates).length){closeAlbumPicker();setStatus('Không có thay đổi nào được thực hiện.',false,true);return}
+    $('albumPickerSave').disabled=true;$('albumPickerCancel').disabled=true;$('albumPickerCreate').disabled=true;$('albumPickerStatus').textContent='Đang lưu thay đổi…';
+    try{
+      await db.ref('media/'+ownerUid).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid){closeAlbumPicker(false);return}
+      changes.forEach(({album,checked})=>{const next={...(album.items||{})};targets.forEach(item=>{if(checked)next[item.key]=true;else delete next[item.key]});album.items=next;album.updatedAt=Date.now()});
+      closeAlbumPicker();renderAlbumNav();render();setStatus('Đã cập nhật album cho '+targets.length+' tệp.',false,true);
+    }catch(error){
+      $('albumPickerStatus').textContent='Không thể lưu thay đổi: '+readableError(error);
+      $('albumPickerSave').disabled=false;$('albumPickerCancel').disabled=false;$('albumPickerCreate').disabled=false;
+    }
+  }
+  async function removeItemFromAlbum(item,albumId){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const album=albums.find(entry=>entry.key===albumId);if(!album)return setStatus('Album không còn tồn tại. Hãy tải lại thư viện.',true);
+    const updates={};updates['_albums/'+albumId+'/items/'+item.key]=null;updates['_albums/'+albumId+'/updatedAt']=firebase.database.ServerValue.TIMESTAMP;
+    try{
+      await db.ref('media/'+ownerUid).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      if(album.items)delete album.items[item.key];renderAlbumNav();render();setStatus('Đã bỏ tệp khỏi album; tệp gốc vẫn được giữ.',false,true);
+    }catch(error){setStatus('Không thể bỏ tệp khỏi album: '+readableError(error),true)}
+  }
+  function toggleSelectionMode(force){
+    const next=typeof force==='boolean'?force:!selectionMode;
+    if(next&&reorderMode)toggleReorder(false);
+    selectionMode=next;if(!selectionMode)selectedKeys.clear();
+    $('gallery').classList.toggle('selection-mode',selectionMode);
+    render();
+  }
+  function toggleSelectedItem(key){
+    if(!selectionMode)return;
+    if(selectedKeys.has(key))selectedKeys.delete(key);else selectedKeys.add(key);
+    render();
+  }
+  function getSelectedItems(){return shown.filter(item=>selectedKeys.has(item.key))}
+  function renderSelectionToolbar(){
+    const toolbar=$('bulkToolbar'),toggle=$('selectionToggle');if(!toolbar||!toggle)return;
+    toggle.classList.toggle('active',selectionMode);toggle.setAttribute('aria-pressed',String(selectionMode));toggle.textContent=selectionMode?'Xong':'Chọn nhiều';
+    toolbar.hidden=!selectionMode;
+    const selected=getSelectedItems(),count=selected.length,trash=libraryView==='trash';
+    $('bulkCount').textContent=count+' mục đã chọn';
+    $('bulkAlbum').hidden=trash;$('bulkFavorite').hidden=trash;$('bulkArchive').hidden=trash;$('bulkTrash').hidden=trash;
+    $('bulkRestore').hidden=!trash;$('bulkDeletePermanent').hidden=!trash;
+    ['bulkAlbum','bulkFavorite','bulkArchive','bulkTrash','bulkRestore','bulkDeletePermanent'].forEach(id=>$(id).disabled===undefined?null:$(id).disabled=count===0);
+    const allFavorite=count>0&&selected.every(item=>!!item.favorite);$('bulkFavorite').textContent=allFavorite?'Bỏ yêu thích':'Yêu thích';
+    const allArchived=count>0&&selected.every(item=>!!item.archivedAt);$('bulkArchive').textContent=allArchived?'Bỏ lưu trữ':'Lưu trữ';
+  }
+  async function updateSelectedFields(fields,message){
+    const selected=getSelectedItems(),ownerUid=user&&user.uid;
+    if(!selected.length)return setStatus('Hãy chọn ít nhất một tệp.',true);
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const updates={};selected.forEach(item=>Object.entries(fields).forEach(([field,value])=>{updates[item.key+'/'+field]=value}));
+    try{
+      await db.ref('media/'+ownerUid).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      selected.forEach(item=>Object.assign(item,fields));render();renderMusic();setStatus(message,false,true);
+    }catch(error){setStatus('Không thể cập nhật các tệp đã chọn: '+readableError(error),true)}
+  }
+  async function moveSelectionToTrash(){
+    const selected=getSelectedItems(),ownerUid=user&&user.uid;if(!selected.length)return;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    if(!confirm('Chuyển '+selected.length+' tệp vào thùng rác? Bạn có thể khôi phục chúng sau.'))return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy kiểm tra lại trước khi tiếp tục.',true);
+    const updates={};selected.forEach(item=>{updates[item.key+'/deletedAt']=firebase.database.ServerValue.TIMESTAMP;updates[item.key+'/archivedAt']=null});
+    try{
+      if(selected.some(item=>item.url===currentAudio.src)){currentAudio.pause();currentAudio.removeAttribute('src');currentAudio.load()}
+      await db.ref('media/'+ownerUid).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      selected.forEach(item=>{item.deletedAt=Date.now();item.archivedAt=null});selectedKeys.clear();render();renderMusic();setStatus('Đã chuyển '+selected.length+' tệp vào thùng rác.',false,true);
+    }catch(error){setStatus('Không thể chuyển tệp vào thùng rác: '+readableError(error),true)}
+  }
+  async function permanentlyDeleteSelection(){
+    const selected=getSelectedItems(),ownerUid=user&&user.uid;if(!selected.length)return;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    if(!confirm('Xóa vĩnh viễn '+selected.length+' tệp? Thao tác này không thể hoàn tác.'))return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy kiểm tra lại trước khi tiếp tục.',true);
+    const updates={};selected.forEach(item=>{updates[item.key]=null});
+    try{
+      await db.ref('media/'+ownerUid).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      selectedKeys.clear();render();renderMusic();setStatus('Đã xóa vĩnh viễn '+selected.length+' tệp.',false,true);
+    }catch(error){setStatus('Không thể xóa vĩnh viễn các tệp đã chọn: '+readableError(error),true)}
+  }
+  $('createAlbumBtn').onclick=()=>createAlbum();
+  $('albumPickerCancel').onclick=()=>closeAlbumPicker();
+  $('albumPickerSave').onclick=saveAlbumMembership;
+  $('albumPickerCreate').onclick=async()=>{const targets=albumPickerItems.slice();const album=await createAlbum();if(album&&$('albumPicker').classList.contains('open'))openAlbumPicker(targets)};
+  $('albumPicker').addEventListener('click',event=>{if(event.target===$('albumPicker'))closeAlbumPicker()});
+  $('albumPicker').addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();closeAlbumPicker();return}
+    if(event.key!=='Tab')return;
+    const focusables=[...$('albumPicker').querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(element=>!element.hidden);
+    if(!focusables.length)return;
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+  });
+  $('selectionToggle').onclick=()=>toggleSelectionMode();
+  $('bulkClear').onclick=()=>toggleSelectionMode(false);
+  $('bulkAlbum').onclick=()=>openAlbumPicker(getSelectedItems());
+  $('bulkFavorite').onclick=()=>{const selected=getSelectedItems(),all=selected.length&&selected.every(item=>!!item.favorite);updateSelectedFields({favorite:!all},all?'Đã bỏ các tệp đã chọn khỏi mục yêu thích.':'Đã thêm các tệp đã chọn vào mục yêu thích.')};
+  $('bulkArchive').onclick=()=>{const selected=getSelectedItems(),all=selected.length&&selected.every(item=>!!item.archivedAt);updateSelectedFields({archivedAt:all?null:firebase.database.ServerValue.TIMESTAMP},all?'Đã bỏ lưu trữ các tệp đã chọn.':'Đã lưu trữ các tệp đã chọn.')};
+  $('bulkTrash').onclick=moveSelectionToTrash;
+  $('bulkRestore').onclick=()=>updateSelectedFields({deletedAt:null,archivedAt:null},'Đã khôi phục các tệp đã chọn.');
+  $('bulkDeletePermanent').onclick=permanentlyDeleteSelection;
+
   $("musicBtn").onclick=event=>{event.stopPropagation();const menu=$("musicMenu"),open=menu.classList.toggle('open');$("musicBtn").setAttribute('aria-expanded',String(open));if(open)renderMusic()};$("musicMenu").onclick=event=>event.stopPropagation();document.addEventListener('click',()=>{$("musicMenu").classList.remove('open');$("musicBtn").setAttribute('aria-expanded','false')});
   function reorderDomCard(dragCard,targetCard,clientX,clientY){if(!dragCard||!targetCard||dragCard===targetCard)return;document.querySelectorAll('.card.drop-target').forEach(card=>{if(card!==targetCard)card.classList.remove('drop-target')});const rect=targetCard.getBoundingClientRect(),after=clientY>rect.top+rect.height/2||(Math.abs(clientY-(rect.top+rect.height/2))<rect.height*.25&&clientX>rect.left+rect.width/2);targetCard.classList.add('drop-target');const parent=targetCard.parentElement;if(after){if(targetCard.nextElementSibling!==dragCard)parent.insertBefore(dragCard,targetCard.nextElementSibling)}else if(targetCard!==dragCard.nextElementSibling)parent.insertBefore(dragCard,targetCard)}
-  function finishReorder(){if(!reorderMode)return;flushReorder();document.querySelectorAll('.card.drop-target,.card.dragging').forEach(card=>{card.classList.remove('drop-target','dragging');card.style.pointerEvents=''});const keys=[...$('gallery').querySelectorAll('.card[data-key]')].map(card=>card.dataset.key),map=new Map(items.map(item=>[item.key,item])),ordered=keys.map(key=>map.get(key)).filter(Boolean);if(ordered.length!==shown.length)return;const positionMap=new Map(ordered.map((item,index)=>[item.key,index]));items.forEach(item=>{if(positionMap.has(item.key))item.position=positionMap.get(item.key)});shown=ordered;saveOrder(ordered)}
+  function finishReorder(){
+    if(!reorderMode)return;
+    flushReorder();
+    document.querySelectorAll('.card.drop-target,.card.dragging').forEach(card=>{card.classList.remove('drop-target','dragging');card.style.pointerEvents=''});
+    const keys=[...$('gallery').querySelectorAll('.card[data-key]')].map(card=>card.dataset.key);
+    const map=new Map(items.map(item=>[item.key,item]));
+    const ordered=keys.map(key=>map.get(key)).filter(Boolean);
+    if(ordered.length!==shown.length)return;
+    const previousPositions=new Map(items.map(item=>[item.key,item.position]));
+    const positionMap=new Map(ordered.map((item,index)=>[item.key,index]));
+    items.forEach(item=>{if(positionMap.has(item.key))item.position=positionMap.get(item.key)});
+    shown=ordered;
+    saveOrder(ordered,previousPositions);
+  }
   function flushReorder(){if(reorderFrame){cancelAnimationFrame(reorderFrame);reorderFrame=0}const pending=pendingReorder;pendingReorder=null;if(pending){const target=document.elementFromPoint(pending.x,pending.y)?.closest?.('.card.reorderable');if(target)reorderDomCard(pending.card,target,pending.x,pending.y)}}
   function queueReorder(card,x,y){pendingReorder={card,x,y};if(reorderFrame)return;reorderFrame=requestAnimationFrame(()=>{reorderFrame=0;const pending=pendingReorder;pendingReorder=null;if(!pending)return;const target=document.elementFromPoint(pending.x,pending.y)?.closest?.('.card.reorderable');if(target)reorderDomCard(pending.card,target,pending.x,pending.y)})}
   function bindReorderCard(card,item){card.addEventListener('dragstart',event=>{if(!reorderMode){event.preventDefault();return}dragKey=item.key;card.classList.add('dragging');card.style.pointerEvents='none';event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',item.key)});card.addEventListener('dragover',event=>{if(!reorderMode)return;event.preventDefault();queueReorder(card,event.clientX,event.clientY)});card.addEventListener('drop',event=>{if(!reorderMode)return;event.preventDefault();finishReorder()});card.addEventListener('dragend',finishReorder);card.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'||!reorderMode||event.target.closest('button'))return;const state={card,item,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false,timer:0};touchReorder=state;card.setPointerCapture?.(event.pointerId);state.timer=setTimeout(()=>{if(touchReorder!==state)return;state.active=true;card.classList.add('dragging');card.style.pointerEvents='none';setStatus('Đang sắp xếp… Kéo đến vị trí mong muốn.')},260)});card.addEventListener('pointermove',event=>{const state=touchReorder;if(!state||state.pointerId!==event.pointerId)return;const distance=Math.hypot(event.clientX-state.startX,event.clientY-state.startY);if(!state.active&&distance>10){clearTimeout(state.timer);touchReorder=null;return}if(state.active){event.preventDefault();queueReorder(state.card,event.clientX,event.clientY)}});const pointerEnd=event=>{const state=touchReorder;if(!state||state.pointerId!==event.pointerId)return;clearTimeout(state.timer);try{card.releasePointerCapture?.(event.pointerId)}catch(_){}touchReorder=null;if(state.active)finishReorder()};card.addEventListener('pointerup',pointerEnd);card.addEventListener('pointercancel',pointerEnd)}
-  async function saveOrder(ordered){if(!user||!ordered.length)return;const updates={};ordered.forEach((item,index)=>{updates[`${item.key}/position`]=index});try{setStatus('Đang lưu thứ tự…');await db.ref(`media/${user.uid}`).update(updates);setStatus('Đã lưu thứ tự mới.',false,true)}catch(error){setStatus(`Không thể lưu thứ tự: ${readableError(error)}`,true)}}
+  function restoreOrder(previousPositions){
+    if(!previousPositions)return;
+    items.forEach(item=>{
+      if(!previousPositions.has(item.key))return;
+      const previous=previousPositions.get(item.key);
+      if(previous===undefined)delete item.position;
+      else item.position=previous;
+    });
+    render();
+  }
+  async function saveOrder(ordered,previousPositions){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!ordered.length){
+      if(user&&user.uid===ownerUid)restoreOrder(previousPositions);
+      if(!ownerUid)setStatus('Phiên đăng nhập đã hết. Không thể lưu thứ tự.',true);
+      return;
+    }
+    const updates={};
+    ordered.forEach((item,index)=>{updates[`${item.key}/position`]=index});
+    try{
+      setStatus('Đang lưu thứ tự…');
+      await db.ref(`media/${ownerUid}`).update(updates);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      setStatus('Đã lưu thứ tự mới.',false,true);
+    }catch(error){
+      if(user&&user.uid===ownerUid)restoreOrder(previousPositions);
+      if(auth.currentUser&&auth.currentUser.uid===ownerUid)setStatus(`Không thể lưu thứ tự: ${readableError(error)}. Đã khôi phục thứ tự trước đó.`,true);
+    }
+  }
   function toggleReorder(force){const next=typeof force==='boolean'?force:!reorderMode;if(next&&!canReorder()){setStatus('Hãy xóa nội dung tìm kiếm và chọn “Tất cả” trước khi sắp xếp.',true);return}reorderMode=next;const button=$("reorderBtn");button.classList.toggle('active',reorderMode);button.setAttribute('aria-pressed',String(reorderMode));button.textContent=reorderMode?'Xong':'Sắp xếp';$('gallery').classList.toggle('reorder-mode',reorderMode);$('search').disabled=reorderMode;$('filter').disabled=reorderMode;$('sort').disabled=reorderMode;if(reorderMode){$('sort').value='custom';setStatus('Nhấn giữ một thẻ khoảng 0,3 giây rồi kéo đến vị trí mong muốn.')}render()}
-  function renderMusic(){const menu=$("musicMenu");menu.replaceChildren();const list=items.filter(item=>typeOf(item)==='audio');list.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));if(!list.length){menu.textContent='Chưa có âm thanh.';return}const title=document.createElement('h3');title.className='music-title';title.textContent='Danh sách Nhạc';menu.appendChild(title);list.forEach(item=>{const row=document.createElement('div');row.className='music-row';const play=document.createElement('button');play.className='play';play.type='button';play.textContent=`♫ ${item.name||'Âm thanh'}`;play.onclick=()=>{if(currentAudio.src===item.url&&!currentAudio.paused)currentAudio.pause();else{currentAudio.src=item.url;currentAudio.play().catch(()=>setStatus('Hãy chạm lại vào nút phát để nghe.',true))}};const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='Xóa';remove.onclick=()=>removeItem(item);const download=document.createElement('button');download.className='remove download-audio';download.type='button';download.textContent='Tải';download.setAttribute('aria-label',`Tải ${item.name||'âm thanh'} xuống`);download.onclick=()=>downloadItem(item);row.append(play,download,remove);menu.appendChild(row)})}
+  function renderMusic(){const menu=$("musicMenu");menu.replaceChildren();const list=items.filter(item=>typeOf(item)==='audio'&&!item.deletedAt&&!item.archivedAt);list.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));if(!list.length){menu.textContent='Chưa có âm thanh.';return}const title=document.createElement('h3');title.className='music-title';title.textContent='Danh sách Nhạc';menu.appendChild(title);list.forEach(item=>{const row=document.createElement('div');row.className='music-row';const play=document.createElement('button');play.className='play';play.type='button';play.textContent=`♫ ${item.name||'Âm thanh'}`;play.onclick=()=>{if(currentAudio.src===item.url&&!currentAudio.paused)currentAudio.pause();else{currentAudio.src=item.url;currentAudio.play().catch(()=>setStatus('Hãy chạm lại vào nút phát để nghe.',true))}};const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='Xóa';remove.onclick=()=>removeItem(item);const download=document.createElement('button');download.className='remove download-audio';download.type='button';download.textContent='Tải';download.setAttribute('aria-label',`Tải ${item.name||'âm thanh'} xuống`);download.onclick=()=>downloadItem(item);row.append(play,download,remove);menu.appendChild(row)})}
   
-  async function removeItem(item){if(!user)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);if(!confirm(`Xóa “${item.name||'tệp này'}”?`))return;try{if(currentAudio.src===item.url){currentAudio.pause();currentAudio.removeAttribute('src');currentAudio.load()}await db.ref(`media/${user.uid}/${item.key}`).remove();setStatus('Đã xóa tệp.',false,true)}catch(error){setStatus(`Không thể xóa: ${readableError(error)}`,true)}}
-  function downloadItem(item){if(!item||!item.url)return setStatus('Không tìm thấy dữ liệu tệp để tải xuống.',true);const link=document.createElement('a'),safeName=String(item.name||'MediaVault').replace(/[\\/:*?"<>|]/g,'-').trim()||'MediaVault';link.href=item.url;link.download=safeName;link.rel='noopener';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setStatus(`Đang tải xuống “${item.name||'tệp'}”…`,false,true)}
-  function cleanRenamedName(value){return String(value||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/,'')} async function renameItem(item){const oldName=item.name||'Tệp',value=prompt('Nhập tên mới (không tự thêm đuôi tệp):',oldName);if(value===null)return;const newName=cleanRenamedName(value);if(!newName)return setStatus('Tên tệp không được để trống.',true);try{const key=item.key;await db.ref(`media/${user.uid}/${key}`).update({name:newName});item.name=newName;render();renderMusic();if($('modal').classList.contains('open')){const nextIndex=shown.findIndex(entry=>entry.key===key);if(nextIndex>=0){viewerIndex=nextIndex;updateViewerCounter()}}setStatus('Đã đổi tên tệp.',false,true)}catch(error){setStatus(`Không thể đổi tên: ${readableError(error)}`,true)}}
-  
-  function openAt(position){if(!shown.length)return;if(!$("modal").classList.contains("open"))lastFocusedElement=document.activeElement;viewerIndex=(position+shown.length)%shown.length;resetViewer();const item=shown[viewerIndex],viewer=$("viewer");viewer.replaceChildren();$("viewerName").textContent=item.name||'Tệp';$("modal").setAttribute("aria-label",`Trình xem: ${item.name||"Tệp"}`);$("modal").classList.add('open');document.body.classList.add('modal-open');const kind=typeOf(item);$('editCurrent').style.display=kind==='image'?'inline-flex':'none';const element=document.createElement(kind==='image'?'img':'video');element.id='view';element.src=item.url;if(kind==='image'){element.alt=item.name||'Ảnh';element.draggable=false;bindImageGestures(element)}else{element.controls=true;element.autoplay=true;element.loop=true;element.playsInline=true;element.preload='metadata';bindSwipeGestures(element);element.play().catch(()=>{})}viewer.appendChild(element);element.style.opacity='0';element.style.transform='translate3d(0,0,0) scale(.985)';requestAnimationFrame(()=>{element.style.transition='opacity .18s ease,transform .18s ease';element.style.opacity='1';element.style.transform='translate3d(0,0,0) scale(1)'});$("zoomText").textContent='';updateViewerCounter()}
-  function resetViewer(){scale=1;offsetX=0;offsetY=0;gesturePointers.clear();pinchDistance=0;pinchScale=1;moved=false;updateTransform()}
+  async function updateMediaFields(item,fields,successMessage){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    try{
+      await db.ref('media/'+ownerUid+'/'+item.key).update(fields);
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy tải lại thư viện để kiểm tra.',true);
+      Object.assign(item,fields);
+      render();
+      renderMusic();
+      setStatus(successMessage,false,true);
+    }catch(error){
+      setStatus('Không thể cập nhật tệp: '+readableError(error),true);
+    }
+  }
+  function toggleFavorite(item){
+    return updateMediaFields(item,{favorite:!item.favorite},item.favorite?'Đã bỏ khỏi mục yêu thích.':'Đã thêm vào mục yêu thích.');
+  }
+  function toggleArchive(item){
+    const archive=!item.archivedAt;
+    return updateMediaFields(item,{archivedAt:archive?firebase.database.ServerValue.TIMESTAMP:null},archive?'Đã chuyển vào kho lưu trữ.':'Đã đưa tệp trở lại thư viện.');
+  }
+  function restoreItem(item){
+    return updateMediaFields(item,{deletedAt:null,archivedAt:null},'Đã khôi phục tệp về thư viện.');
+  }
+  async function removeItem(item){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    if(!confirm('Chuyển “'+(item.name||'tệp này')+'” vào thùng rác?'))return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy kiểm tra lại thư viện trước khi tiếp tục.',true);
+    try{
+      if(currentAudio.src===item.url){
+        currentAudio.pause();
+        currentAudio.removeAttribute('src');
+        currentAudio.load();
+      }
+      await db.ref('media/'+ownerUid+'/'+item.key).update({deletedAt:firebase.database.ServerValue.TIMESTAMP,archivedAt:null});
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      item.deletedAt=Date.now();
+      item.archivedAt=null;
+      render();
+      renderMusic();
+      setStatus('Đã chuyển vào thùng rác. Bạn có thể khôi phục tệp tại đây.',false,true);
+    }catch(error){
+      setStatus('Không thể chuyển vào thùng rác: '+readableError(error),true);
+    }
+  }
+  async function deletePermanently(item){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    if(!confirm('Xóa vĩnh viễn “'+(item.name||'tệp này')+'”? Thao tác này không thể hoàn tác.'))return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy kiểm tra lại thư viện trước khi tiếp tục.',true);
+    try{
+      await db.ref('media/'+ownerUid+'/'+item.key).remove();
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      setStatus('Đã xóa vĩnh viễn tệp.',false,true);
+    }catch(error){
+      setStatus('Không thể xóa vĩnh viễn: '+readableError(error),true);
+    }
+  }
+    function downloadItem(item){if(!item||!item.url)return setStatus('Không tìm thấy dữ liệu tệp để tải xuống.',true);const link=document.createElement('a'),safeName=String(item.name||'MediaVault').replace(/[\\/:*?"<>|]/g,'-').trim()||'MediaVault';link.href=item.url;link.download=safeName;link.rel='noopener';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setStatus(`Đang tải xuống “${item.name||'tệp'}”…`,false,true)}
+  function cleanRenamedName(value){return String(value||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/,'')}
+  async function renameItem(item){
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',true);
+    const oldName=item.name||'Tệp';
+    const value=prompt('Nhập tên mới (không tự thêm đuôi tệp):',oldName);
+    if(value===null)return;
+    if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return setStatus('Tài khoản đã thay đổi. Hãy thử đổi tên lại.',true);
+    const newName=cleanRenamedName(value);
+    if(!newName)return setStatus('Tên tệp không được để trống.',true);
+    try{
+      await db.ref(`media/${ownerUid}/${item.key}`).update({name:newName});
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)return;
+      item.name=newName;
+      render();
+      renderMusic();
+      if($('modal').classList.contains('open')){
+        const nextIndex=shown.findIndex(entry=>entry.key===item.key);
+        if(nextIndex>=0){viewerIndex=nextIndex;updateViewerCounter()}
+      }
+      setStatus('Đã đổi tên tệp.',false,true);
+    }catch(error){
+      setStatus(`Không thể đổi tên: ${readableError(error)}`,true);
+    }
+  }
+  function openAt(position){
+    if(!shown.length)return;
+    if(!$('modal').classList.contains('open'))lastFocusedElement=document.activeElement;
+    viewerIndex=(position+shown.length)%shown.length;
+    resetViewer();
+    const item=shown[viewerIndex],viewer=$('viewer');
+    viewer.replaceChildren();
+    $('viewerName').textContent=item.name||'Tệp';
+    $('modal').setAttribute('aria-label','Trình xem: '+(item.name||'Tệp'));
+    $('modal').classList.add('open');
+    document.body.classList.add('modal-open');
+    $('close').focus();
+    const kind=typeOf(item);
+    $('editCurrent').style.display=kind==='image'?'inline-flex':'none';
+    const element=document.createElement(kind==='image'?'img':kind==='audio'?'audio':'video');
+    element.id='view';
+    element.src=item.url;
+    if(kind==='image'){
+      element.alt=item.name||'Ảnh';
+      element.draggable=false;
+      bindImageGestures(element);
+    }else if(kind==='audio'){
+      element.controls=true;
+      element.preload='metadata';
+      element.setAttribute('aria-label',item.name||'Âm thanh');
+    }else{
+      element.controls=true;
+      element.autoplay=true;
+      element.loop=true;
+      element.playsInline=true;
+      element.preload='metadata';
+      bindSwipeGestures(element);
+      element.play().catch(()=>{});
+    }
+    viewer.appendChild(element);
+    element.style.opacity='0';
+    element.style.transform='translate3d(0,0,0) scale(.985)';
+    requestAnimationFrame(()=>{
+      element.style.transition='opacity .18s ease,transform .18s ease';
+      element.style.opacity='1';
+      element.style.transform='translate3d(0,0,0) scale(1)';
+    });
+    $('zoomText').textContent='';
+    updateViewerCounter();
+  }
+    function resetViewer(){scale=1;offsetX=0;offsetY=0;gesturePointers.clear();pinchDistance=0;pinchScale=1;moved=false;updateTransform()}
   function updateViewerCounter(){const item=shown[viewerIndex];if(!item)return;const counterText=`${viewerIndex+1}/${shown.length}`,nameEl=$('viewerName');nameEl.classList.remove('is-long');nameEl.replaceChildren();const span=document.createElement('span');span.textContent=`${item.name||'Tệp'} · ${counterText}`;nameEl.appendChild(span);requestAnimationFrame(()=>{const trackWidth=span.getBoundingClientRect().width,boxWidth=nameEl.getBoundingClientRect().width;if(trackWidth>boxWidth+4){nameEl.classList.add('is-long');nameEl.style.setProperty('--marquee-distance',`${Math.min(-8,boxWidth-trackWidth)}px`)}})}
   function clampScale(value){return Math.max(1,Math.min(5,Number(value)||1))}
   function clampOffsets(element){if(!element||scale<=1){offsetX=0;offsetY=0;return}const maxX=Math.max(0,(element.offsetWidth*(scale-1))/2+36),maxY=Math.max(0,(element.offsetHeight*(scale-1))/2+36);offsetX=Math.max(-maxX,Math.min(maxX,offsetX));offsetY=Math.max(-maxY,Math.min(maxY,offsetY))}
@@ -729,8 +1812,80 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   function setEditorRatio(ratio){editorAspect=ratio;document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio===ratio));editorCrop=cropForAspect(editorAspectValue());renderEditorCrop();setEditorStatus('')}
   function setEditorFilter(filter){editorFilter=filter;document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter===filter));drawEditorPreview(true)}
   function resetEditorAdjustments(){editorRotation=0;editorFlipX=false;editorFlipY=false;editorBrightness=100;editorContrast=100;editorFilter='original';editorAspect='free';$('editorBrightness').value='100';$('editorContrast').value='100';$('brightnessValue').textContent='100%';$('contrastValue').textContent='100%';document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio==='free'));document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='original'));drawEditorPreview(false);setEditorStatus('Đã đặt lại các chỉnh sửa.')}
-  function openEditor(item,returnToViewer=false){if(!item||typeOf(item)!=='image')return setStatus('Chỉ có thể chỉnh sửa tệp hình ảnh.',true);if(uploadBusy)return setStatus('Hãy hoàn tất hoặc hủy tải lên trước khi chỉnh sửa.',true);editorItem=item;editorReturnToViewer=!!returnToViewer;editorReturnKey=item.key;if(returnToViewer)closeViewer();editorRotation=0;editorFlipX=false;editorFlipY=false;editorBrightness=100;editorContrast=100;editorFilter='original';editorAspect='free';editorCrop=null;editorDrag=null;editorSaving=false;$('editorFilename').textContent=item.name||'Ảnh';$('editorSave').disabled=false;$('editorSaveCopy').disabled=false;$('editorCancel').disabled=false;$('editorClose').disabled=false;$('editorReset').disabled=false;$('editorBrightness').value='100';$('editorContrast').value='100';$('brightnessValue').textContent='100%';$('contrastValue').textContent='100%';document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio==='free'));document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='original'));setEditorStatus('Đang tải ảnh…');editorEl.classList.add('open');document.body.classList.add('modal-open');const image=new Image();editorImage=image;image.onload=()=>{if(editorImage!==image)return;drawEditorPreview(false);setEditorStatus('Sẵn sàng chỉnh sửa.');$('editorFilename').textContent=`${item.name||'Ảnh'} · ${image.naturalWidth} × ${image.naturalHeight}`};image.onerror=()=>{if(editorImage!==image)return;setEditorStatus('Không thể mở ảnh này để chỉnh sửa. Hãy thử tải lại tệp.',true)};image.src=item.url;}
-  function closeEditor(restoreViewer=true){const shouldRestore=restoreViewer&&editorReturnToViewer,key=editorReturnKey;editorEl.classList.remove('open');document.body.classList.remove('modal-open');editorCrop=null;editorDrag=null;editorImage=null;editorItem=null;editorSaving=false;editorReturnToViewer=false;editorReturnKey=null;if(shouldRestore){const index=shown.findIndex(item=>item.key===key);if(index>=0)openAt(index)}else if(lastFocusedElement&&typeof lastFocusedElement.focus==='function'){lastFocusedElement.focus()}}
+  function openEditor(item,returnToViewer=false){
+    if(!item||typeOf(item)!=='image')return setStatus('Chỉ có thể chỉnh sửa tệp hình ảnh.',true);
+    if(uploadBusy)return setStatus('Hãy hoàn tất hoặc hủy tải lên trước khi chỉnh sửa.',true);
+    editorLastFocusedElement=returnToViewer?lastFocusedElement:document.activeElement;
+    editorItem=item;
+    editorReturnToViewer=!!returnToViewer;
+    editorReturnKey=item.key;
+    if(returnToViewer)closeViewer();
+    editorRotation=0;
+    editorFlipX=false;
+    editorFlipY=false;
+    editorBrightness=100;
+    editorContrast=100;
+    editorFilter='original';
+    editorAspect='free';
+    editorCrop=null;
+    editorDrag=null;
+    editorSaving=false;
+    $('editorFilename').textContent=item.name||'Ảnh';
+    $('editorSave').disabled=false;
+    $('editorSaveCopy').disabled=false;
+    $('editorCancel').disabled=false;
+    $('editorClose').disabled=false;
+    $('editorReset').disabled=false;
+    $('editorBrightness').value='100';
+    $('editorContrast').value='100';
+    $('brightnessValue').textContent='100%';
+    $('contrastValue').textContent='100%';
+    document.querySelectorAll('#editorRatios [data-ratio]').forEach(button=>button.classList.toggle('active',button.dataset.ratio==='free'));
+    document.querySelectorAll('#editorFilters [data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter==='original'));
+    setEditorStatus('Đang tải ảnh…');
+    editorEl.classList.add('open');
+    document.body.classList.add('modal-open');
+    $('editorClose').focus();
+    const image=new Image();
+    editorImage=image;
+    image.onload=()=>{
+      if(editorImage!==image)return;
+      drawEditorPreview(false);
+      setEditorStatus('Sẵn sàng chỉnh sửa.');
+      $('editorFilename').textContent=`${item.name||'Ảnh'} · ${image.naturalWidth} × ${image.naturalHeight}`;
+    };
+    image.onerror=()=>{
+      if(editorImage!==image)return;
+      setEditorStatus('Không thể mở ảnh này để chỉnh sửa. Hãy thử tải lại tệp.',true);
+    };
+    image.src=item.url;
+  }
+  function closeEditor(restoreViewer=true){
+    const shouldRestore=restoreViewer&&editorReturnToViewer;
+    const key=editorReturnKey;
+    const restoreTarget=editorLastFocusedElement;
+    editorEl.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    editorCrop=null;
+    editorDrag=null;
+    editorImage=null;
+    editorItem=null;
+    editorSaving=false;
+    editorReturnToViewer=false;
+    editorReturnKey=null;
+    editorLastFocusedElement=null;
+    if(shouldRestore){
+      const index=shown.findIndex(item=>item.key===key);
+      if(index>=0){
+        openAt(index);
+        lastFocusedElement=restoreTarget;
+      }else if(restoreTarget&&restoreTarget.isConnected){
+        restoreTarget.focus();
+      }
+    }else if(restoreTarget&&restoreTarget.isConnected){
+      restoreTarget.focus();
+    }
+  }
   function editorCropPointerDown(event){if(!editorImage||editorSaving||event.button!==undefined&&event.button!==0)return;const stageRect=editorStage.getBoundingClientRect(),px=Math.max(0,Math.min(editorStage.clientWidth,event.clientX-stageRect.left)),py=Math.max(0,Math.min(editorStage.clientHeight,event.clientY-stageRect.top)),handle=event.target.closest('[data-handle]'),box=event.target.closest('#editorCropBox');let mode='create';if(handle)mode='resize';else if(box)mode='move';editorDrag={pointerId:event.pointerId,mode,handle:handle?handle.dataset.handle:'',startX:px,startY:py,startCrop:{...editorCrop}};try{editorStage.setPointerCapture(event.pointerId)}catch(_){}if(mode==='create')editorCrop={x:px,y:py,w:1,h:1};event.preventDefault();renderEditorCrop()}
   function cropWithinBounds(x,y,w,h){const bounds=editorBounds();w=Math.max(24,Math.min(bounds.w,w));h=Math.max(24,Math.min(bounds.h,h));return {x:Math.max(0,Math.min(bounds.w-w,x)),y:Math.max(0,Math.min(bounds.h-h,y)),w,h}}
   function cropDimensionsFromDrag(dx,dy,maxW,maxH,ratio){let w=Math.abs(dx),h=Math.abs(dy);if(ratio){if(w/Math.max(h,.001)>ratio)h=w/ratio;else w=h*ratio;const factor=Math.min(1,maxW/Math.max(w,.001),maxH/Math.max(h,.001));w*=factor;h*=factor}else{w=Math.min(w,maxW);h=Math.min(h,maxH)}return {w,h}}
@@ -745,7 +1900,53 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
   function canvasBlob(canvas,mime,quality){return new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Trình duyệt không thể xuất ảnh.')),mime,quality)}catch(error){reject(error)}})}
   function blobToDataURL(blob){return new Promise((resolve,reject)=>{const fileReader=new FileReader();fileReader.onload=()=>resolve(fileReader.result);fileReader.onerror=()=>reject(new Error('Không thể đọc ảnh đã chỉnh sửa.'));fileReader.readAsDataURL(blob)})}
   function createEditedBlob(){if(!editorImage||!editorCrop||!editorDisplayScale)throw new Error('Ảnh chưa sẵn sàng để xuất.');const sourceW=editorImage.naturalWidth,sourceH=editorImage.naturalHeight,rotated=editorRotation%180!==0,outW=rotated?sourceH:sourceW,outH=rotated?sourceW:sourceH,transformed=document.createElement('canvas');transformed.width=outW;transformed.height=outH;const ctx=transformed.getContext('2d');if(!ctx)throw new Error('Trình duyệt không hỗ trợ xử lý ảnh.');ctx.save();ctx.translate(outW/2,outH/2);ctx.scale(editorFlipX?-1:1,editorFlipY?-1:1);ctx.rotate(editorRotation*Math.PI/180);ctx.filter=editorFilterCss();ctx.drawImage(editorImage,-sourceW/2,-sourceH/2,sourceW,sourceH);ctx.restore();const cropX=Math.max(0,Math.min(outW-1,Math.round(editorCrop.x/editorDisplayScale))),cropY=Math.max(0,Math.min(outH-1,Math.round(editorCrop.y/editorDisplayScale))),cropW=Math.max(1,Math.min(outW-cropX,Math.round(editorCrop.w/editorDisplayScale))),cropH=Math.max(1,Math.min(outH-cropY,Math.round(editorCrop.h/editorDisplayScale)));const output=document.createElement('canvas');output.width=cropW;output.height=cropH;const outputCtx=output.getContext('2d');if(!outputCtx)throw new Error('Không thể tạo ảnh kết quả.');outputCtx.drawImage(transformed,cropX,cropY,cropW,cropH,0,0,cropW,cropH);const sourceType=String(editorItem&&editorItem.type||'image/jpeg').toLowerCase(),mime=sourceType==='image/png'?'image/png':sourceType==='image/webp'?'image/webp':'image/jpeg';return canvasBlob(output,mime,mime==='image/jpeg'||mime==='image/webp'?.92:undefined).then(blob=>({blob,canvas:output}))}
-  async function saveEditedImage(makeCopy){if(!editorItem||!editorImage||editorSaving)return;const item=editorItem;editorSaving=true;['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=true);setEditorStatus('Đang xử lý và lưu ảnh…');try{const result=await createEditedBlob(),blob=result.blob;if(blob.size>MAX_BYTES)throw new Error(`Ảnh sau khi chỉnh sửa vượt giới hạn ${formatSize(MAX_BYTES)}. Hãy giảm vùng cắt hoặc chất lượng ảnh.`);const dataUrl=await blobToDataURL(blob);if(!user)throw new Error('Phiên đăng nhập đã hết. Hãy đăng nhập lại.');const newName=nameWithExtension(item.name,blob.type,makeCopy);if(makeCopy){const writeRef=db.ref(`media/${user.uid}`).push();await writeRef.set({url:dataUrl,type:blob.type,name:newName,size:blob.size,mode:item.mode||'media',createdAt:firebase.database.ServerValue.TIMESTAMP,editedAt:firebase.database.ServerValue.TIMESTAMP})}else{await db.ref(`media/${user.uid}/${item.key}`).update({url:dataUrl,type:blob.type,name:newName,size:blob.size,editedAt:firebase.database.ServerValue.TIMESTAMP});const updateItem=entry=>{if(entry&&entry.key===item.key){entry.url=dataUrl;entry.type=blob.type;entry.name=newName;entry.size=blob.size}};items.forEach(updateItem);shown.forEach(updateItem)}closeEditor(true);render();renderMusic();setStatus(makeCopy?'Đã lưu bản sao đã chỉnh sửa vào thư viện.':'Đã cập nhật ảnh trong thư viện.',false,true)}catch(error){console.error('Image editor save failed:',error);setEditorStatus(error&&error.message?error.message:'Không thể lưu ảnh đã chỉnh sửa.',true)}finally{editorSaving=false;if(editorEl.classList.contains('open'))['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=false)}}
+  async function saveEditedImage(makeCopy){
+    if(!editorItem||!editorImage||editorSaving)return;
+    const item=editorItem;
+    const ownerUid=user&&user.uid;
+    if(!ownerUid||!auth.currentUser||auth.currentUser.uid!==ownerUid)return setEditorStatus('Phiên đăng nhập đã hết. Hãy đăng nhập lại.',true);
+    editorSaving=true;
+    ['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=true);
+    setEditorStatus('Đang xử lý và lưu ảnh…');
+    try{
+      const result=await createEditedBlob();
+      const blob=result.blob;
+      if(blob.size>MAX_BYTES)throw new Error(`Ảnh sau khi chỉnh sửa vượt giới hạn ${formatSize(MAX_BYTES)}. Hãy giảm vùng cắt hoặc chất lượng ảnh.`);
+      const dataUrl=await blobToDataURL(blob);
+      if(dataUrl.length>MAX_DATA_URL_CHARS)throw new Error('Ảnh sau khi mã hóa vượt giới hạn lưu trữ của Realtime Database.');
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)throw new Error('Tài khoản đã thay đổi. Ảnh chưa được lưu.');
+      const newName=nameWithExtension(item.name,blob.type,makeCopy);
+      if(makeCopy){
+        const writeRef=db.ref(`media/${ownerUid}`).push();
+        await writeRef.set({url:dataUrl,type:blob.type,name:newName,size:blob.size,mode:item.mode||'media',createdAt:firebase.database.ServerValue.TIMESTAMP,editedAt:firebase.database.ServerValue.TIMESTAMP});
+      }else{
+        await db.ref(`media/${ownerUid}/${item.key}`).update({url:dataUrl,type:blob.type,name:newName,size:blob.size,editedAt:firebase.database.ServerValue.TIMESTAMP});
+      }
+      if(!auth.currentUser||auth.currentUser.uid!==ownerUid)throw new Error('Tài khoản đã thay đổi. Hãy tải lại thư viện để đồng bộ.');
+      const updateItem=entry=>{
+        if(entry&&entry.key===item.key&&!makeCopy){
+          entry.url=dataUrl;
+          entry.type=blob.type;
+          entry.name=newName;
+          entry.size=blob.size;
+        }
+      };
+      if(!makeCopy){
+        items.forEach(updateItem);
+        shown.forEach(updateItem);
+      }
+      closeEditor(true);
+      render();
+      renderMusic();
+      setStatus(makeCopy?'Đã lưu bản sao đã chỉnh sửa vào thư viện.':'Đã cập nhật ảnh trong thư viện.',false,true);
+    }catch(error){
+      console.error('Image editor save failed:',error);
+      setEditorStatus(error&&error.message?error.message:'Không thể lưu ảnh đã chỉnh sửa.',true);
+    }finally{
+      editorSaving=false;
+      if(editorEl.classList.contains('open'))['editorSave','editorSaveCopy','editorCancel','editorClose','editorReset'].forEach(id=>$(id).disabled=false);
+    }
+  }
   $('editorSave').onclick=()=>saveEditedImage(false);$('editorSaveCopy').onclick=()=>saveEditedImage(true);$('editorCancel').onclick=()=>closeEditor(true);$('editorClose').onclick=()=>closeEditor(true);editorEl.addEventListener('click',event=>{if(event.target===editorEl&&!editorSaving)closeEditor(true)});
   $('editCurrent').onclick=()=>{const item=shown[viewerIndex];if(item&&typeOf(item)==='image')openEditor(item,true)};
   document.addEventListener('keydown',event=>{if(!editorEl.classList.contains('open'))return;if(event.key==='Escape'&&!editorSaving){event.preventDefault();event.stopPropagation();closeEditor(true)}});
@@ -753,8 +1954,24 @@ button:focus-visible,.btn:focus-visible,.card-action:focus-visible,.remove:focus
 
   function bindViewerBackgroundSwipe(viewer){let start=null;const release=event=>{if(!start||event.pointerId!==start.id)return;const dx=event.clientX-start.x,dy=event.clientY-start.y,elapsed=performance.now()-start.time;start=null;try{viewer.releasePointerCapture?.(event.pointerId)}catch(_){}const distance=Math.abs(dx),vertical=Math.abs(dy),threshold=elapsed<250?18:elapsed<500?26:38;if(distance>=threshold&&distance>vertical*1.12&&elapsed<900)changeViewer(dx<0?1:-1)};viewer.addEventListener('pointerdown',event=>{if(event.target!==viewer||(event.pointerType==='mouse'&&event.button!==0))return;start={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};try{viewer.setPointerCapture?.(event.pointerId)}catch(_){} });viewer.addEventListener('pointermove',event=>{if(!start||event.pointerId!==start.id)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;if(Math.abs(dx)>Math.abs(dy))event.preventDefault()});viewer.addEventListener('pointerup',release);viewer.addEventListener('pointercancel',event=>{if(start&&event.pointerId===start.id)start=null})}
   function bindSwipeGestures(media){media.style.touchAction='pan-y';media.style.willChange='transform';media.addEventListener('pointerdown',event=>{if(event.target!==media||(event.pointerType==='mouse'&&event.button!==0))return;media.setPointerCapture?.(event.pointerId);gesturePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});startX=event.clientX;startY=event.clientY;startTime=performance.now();moved=false;gestureMode='video-swipe'});media.addEventListener('pointermove',event=>{if(!gesturePointers.has(event.pointerId)||gestureMode!=='video-swipe')return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;if(Math.abs(dx)>Math.abs(dy))event.preventDefault()});const end=event=>{if(!gesturePointers.has(event.pointerId))return;const dx=event.clientX-startX,dy=event.clientY-startY,elapsed=performance.now()-startTime;gesturePointers.delete(event.pointerId);try{media.releasePointerCapture?.(event.pointerId)}catch(_){}const distance=Math.abs(dx),verticalDistance=Math.abs(dy),threshold=elapsed<250?18:elapsed<500?26:38;if(!gesturePointers.size&&gestureMode==='video-swipe'&&distance>=threshold&&distance>verticalDistance*1.12&&elapsed<900)changeViewer(dx<0?1:-1);if(!gesturePointers.size)gestureMode=''};media.addEventListener('pointerup',end);media.addEventListener('pointercancel',end)}
-  function closeViewer(){clearTimeout(switchTimer);if(rafId)cancelAnimationFrame(rafId);const video=$("viewer").querySelector("video");if(video){video.pause();video.removeAttribute('src');video.load()}$("modal").classList.remove('open');document.body.classList.remove('modal-open');$("viewer").replaceChildren();gesturePointers.clear();viewerIndex=-1;if(lastFocusedElement&&typeof lastFocusedElement.focus==='function')lastFocusedElement.focus();lastFocusedElement=null}
-  function changeViewer(direction){if(!shown.length||shown.length<2)return;clearTimeout(switchTimer);const current=$("view");if(current){current.style.transition="transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s ease";current.style.opacity="0";current.style.transform=`translate3d(${direction>0?-48:48}px,0,0) scale(${Math.min(scale,1.05)})`};switchTimer=setTimeout(()=>openAt(viewerIndex+direction),115)}
+  function closeViewer(){
+    clearTimeout(switchTimer);
+    if(rafId)cancelAnimationFrame(rafId);
+    const media=$('viewer').querySelector('audio,video');
+    if(media){
+      media.pause();
+      media.removeAttribute('src');
+      media.load();
+    }
+    $('modal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+    $('viewer').replaceChildren();
+    gesturePointers.clear();
+    viewerIndex=-1;
+    if(lastFocusedElement&&typeof lastFocusedElement.focus==='function')lastFocusedElement.focus();
+    lastFocusedElement=null;
+  }
+    function changeViewer(direction){if(!shown.length||shown.length<2)return;clearTimeout(switchTimer);const current=$("view");if(current){current.style.transition="transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s ease";current.style.opacity="0";current.style.transform=`translate3d(${direction>0?-48:48}px,0,0) scale(${Math.min(scale,1.05)})`};switchTimer=setTimeout(()=>openAt(viewerIndex+direction),115)}
   bindViewerBackgroundSwipe($("viewer"));
   $("close").onclick=closeViewer;$("modal").onclick=event=>{if(event.target===$("modal"))closeViewer()};$("plus").onclick=()=>setScale(scale+.25);$("minus").onclick=()=>setScale(scale-.25);$("reset").onclick=()=>resetViewer();document.addEventListener('keydown',event=>{if(event.key==='Escape'){if($('modal').classList.contains('open')){closeViewer();return}$('musicMenu').classList.remove('open');$('musicBtn').setAttribute('aria-expanded','false');return}if(!$('modal').classList.contains('open'))return;if(event.key==='ArrowLeft')changeViewer(-1);else if(event.key==='ArrowRight')changeViewer(1)});
   window.addEventListener('beforeunload',()=>{if(uploadSession)uploadSession.cancelled=true;if(mediaRef)mediaRef.off();if(touchReorder?.timer)clearTimeout(touchReorder.timer);if(reorderFrame)cancelAnimationFrame(reorderFrame);pendingReorder=null;if(reader)reader.abort();if(typeof activeCancel==='function')activeCancel();currentAudio.pause();if(editorEl)editorEl.classList.remove('open')});
